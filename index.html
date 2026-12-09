@@ -45,6 +45,31 @@ body.ui-hidden .stagebtns{display:none}
 .toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(7,8,12,.86);border:1px solid var(--line-2);padding:8px 14px;border-radius:var(--radius);font-size:12px;color:var(--fg);opacity:0;transition:opacity .3s;pointer-events:none;max-width:88%;text-align:center}
 .toast.show{opacity:1}
 
+/* ---------- 1.7: background photo, split screen, TV link ---------- */
+#bgLayer{position:absolute;inset:-24px;background:#000 center/cover no-repeat;pointer-events:none}
+body.split #stage > canvas{height:calc(var(--split,1)*100%)}
+#splitLow{position:absolute;left:0;right:0;bottom:0;top:calc(var(--split,1)*100%);overflow:hidden;background:#000 center/cover no-repeat;cursor:pointer}
+#splitLow video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#splitLow canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;pointer-events:none}
+#splitLow::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;z-index:2;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
+.icobtn.on{border-color:var(--accent);color:var(--accent)}
+.bgsheet{position:fixed;inset:0;z-index:85;display:grid;place-items:center;background:rgba(0,0,0,.5);padding:12px}
+.bgsheet[hidden]{display:none}
+.bgsheet .hbox{width:min(440px,100%);max-height:100%;overflow:auto;background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:10px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.45);display:grid;gap:10px}
+.bgsheet .hhead{display:flex;align-items:center;gap:8px}
+.bgsheet .hhead h4{flex:1;margin:0;font-size:16px;font-weight:600}
+.bgsheet h5{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.bgpick{display:flex;gap:12px;align-items:center}
+.bgthumb{width:96px;height:64px;border-radius:6px;border:1px solid var(--line-2);background:var(--panel-2) center/cover no-repeat;flex:none}
+.bgthumb.empty{background-image:repeating-linear-gradient(45deg,var(--panel-2) 0 8px,var(--line) 8px 9px)}
+.bgpick .col{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#spBody.off{opacity:.45}
+.tvurl{font-family:var(--font-data);font-size:26px;letter-spacing:.02em;color:var(--accent);background:var(--panel-2);border:1px solid var(--line-2);border-radius:8px;padding:10px 12px;text-align:center;user-select:all}
+#tvPhones{display:grid;gap:8px}
+.tvwait{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;color:#e9ecf4;font-size:20px;background:radial-gradient(circle,rgba(20,24,40,.6),rgba(0,0,0,.9));pointer-events:none}
+.tvwait b{font-size:42px;letter-spacing:.2em}
+.tvwait[hidden]{display:none}
+
 /* ---------- light theme (the dials; the picture and its overlay buttons stay dark) ---------- */
 body.theme-light{
   --bg:#eef0f5; --panel:#ffffff; --panel-2:#f1f3f8; --line:#d8dce6; --line-2:#bfc6d4;
@@ -295,6 +320,7 @@ body.ui-hidden.interactive .showbtn{display:grid}
 
 <div id="app">
   <div id="stage">
+    <div id="bgLayer" hidden></div>
     <canvas id="milk"></canvas>
     <canvas id="hyper" hidden></canvas>
     <canvas id="avs" hidden></canvas>
@@ -315,13 +341,31 @@ body.ui-hidden.interactive .showbtn{display:grid}
     <canvas id="attract" hidden></canvas>
     <canvas id="cymatic" hidden></canvas>
     <canvas id="memory" hidden></canvas>
+    <canvas id="ledwall" hidden></canvas>
+    <canvas id="neonwave" hidden></canvas>
+    <canvas id="ribbon" hidden></canvas>
+    <canvas id="synth" hidden></canvas>
+    <canvas id="scope" hidden></canvas>
+    <canvas id="julia" hidden></canvas>
+    <canvas id="flow" hidden></canvas>
+    <canvas id="lava" hidden></canvas>
+    <canvas id="aurora" hidden></canvas>
+    <canvas id="ripple" hidden></canvas>
+    <canvas id="warp" hidden></canvas>
     <canvas id="post" hidden></canvas>
+    <div id="splitLow" hidden title="Tap for the next clip (V)"><video id="splitVid" muted loop playsinline preload="auto" hidden></video><canvas id="splitMirror"></canvas></div>
     <div id="deepRemote" hidden><div><b>3D Worlds is playing on your PC</b><span id="deepRemoteScene"></span>Pick scenes and turn the dials here; the PC follows.</div></div>
     <div class="flash" id="flash"></div>
     <div class="hint" id="hint"><span>Press ▶ for the demo loop, or load a track</span></div>
     <div class="stagebtns">
       <button class="icobtn" id="btnCast" title="Cast to a TV or Android device (C)" aria-label="Cast to a TV or Android device">
         <svg viewBox="0 0 24 24"><path d="M3 18h.01M3 14a7 7 0 0 1 7 7M3 10a11 11 0 0 1 11 11M13 4h7a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3"/></svg>
+      </button>
+      <button class="icobtn" id="btnTv" title="Show on a TV" aria-label="Show on a TV" hidden>
+        <svg viewBox="0 0 24 24"><path d="M3 6h18v11H3zM8 21h8M12 17v4"/></svg>
+      </button>
+      <button class="icobtn" id="btnBg" title="Background photo and split screen (B)" aria-label="Background photo and split screen">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 15l4.5-4.5 4 4 2.5-2.5L20 17M15.5 9.5h.01"/></svg>
       </button>
       <button class="icobtn" id="btnLookQuick" title="Save this look (S)" aria-label="Save this look">
         <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>
@@ -369,7 +413,9 @@ body.ui-hidden.interactive .showbtn{display:grid}
       <details><summary>Can I keep a look I like?</summary>
         <p>Tap the bookmark button on the picture to save it. Saved looks live under <b>Dials → Saved looks</b>, where you can rename them<span data-need="#btnLookStart">, set one as the start-up look, or let auto-change crossfade through them</span>.<span data-need="#btnLooksExport"> <b>Export</b> saves them to a file you can <b>Import</b> on another device.</span></p></details>
       <details data-plat="android"><summary>How do I get it on my TV?</summary>
-        <p>With a Chromecast or Google TV on the same Wi-Fi, the Cast button appears at the top right of the picture. Your phone keeps listening to the music and the TV draws the picture. Screen casting from Quick Settings also works.</p></details>
+        <p>Tap the TV button on the picture. Any TV with a web browser (Samsung, LG, Fire TV) can open the address it shows; a Fire TV or Android TV with Spectral Drift installed can choose <b>Watch your phone</b>. With a Chromecast or Google TV, the Cast button works too. Your phone keeps listening to the music and the TV draws the picture itself, so it stays sharp. Screen mirroring also works but looks blurrier.</p></details>
+      <details><summary>Can I put my own photo behind the visuals?</summary>
+        <p>Yes. The picture button on the visuals opens <b>Background &amp; split screen</b>: choose a photo, then set how see-through it is and how the visualizer mixes over it. <b>Split screen</b> puts the visualizer on top and a liquid mirror of it over a looping clip below.</p></details>
       <details data-plat="android"><summary>Can it be my live wallpaper?</summary>
         <p>Yes, if you want it: <b>Dials → Phone → Set as live wallpaper</b>. It is never turned on by itself.</p></details>
       <details data-plat="pc web"><summary>Are there keyboard shortcuts?</summary>
@@ -382,6 +428,53 @@ body.ui-hidden.interactive .showbtn{display:grid}
         <button class="btn sm" id="helpTour" type="button">Take the tour</button>
         <button class="btn sm" id="helpRate" type="button" hidden>Rate Spectral Drift</button>
         <a class="btn sm" href="https://github.com/AaronDoesIt/spectral-drift/issues" target="_blank" rel="noopener">Report a problem</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bgsheet" id="bgSheet" hidden role="dialog" aria-modal="true" aria-labelledby="bgTitle">
+    <div class="hbox">
+      <div class="hhead"><h4 id="bgTitle">Background &amp; split screen</h4><button class="btn sm" id="bgClose" type="button">Close</button></div>
+      <h5>Background photo</h5>
+      <div class="bgpick"><div class="bgthumb empty" id="bgThumb"></div>
+        <div class="col"><button class="btn sm" id="bgChoose" type="button">Choose photo…</button><button class="btn sm" id="bgRemove" type="button">Remove</button><label class="chk"><input type="checkbox" id="bgOn"> Show it</label></div></div>
+      <div class="ctl"><label for="bgTrans">Photo transparency</label><output id="oBgTrans"></output><input type="range" id="bgTrans" min="0" max="100" step="1"></div>
+      <div class="ctl"><label for="bgVis">Visualizer opacity</label><output id="oBgVis"></output><input type="range" id="bgVis" min="10" max="100" step="1"></div>
+      <div class="ctl"><label for="bgBlur">Photo blur</label><output id="oBgBlur"></output><input type="range" id="bgBlur" min="0" max="24" step="1"></div>
+      <div class="lab-sel"><span>Mix</span><select id="bgMix"></select></div>
+      <div class="lab-sel"><span>Fit</span><select id="bgFit"><option value="cover">Fill the screen</option><option value="contain">Whole photo</option></select></div>
+      <p class="note">Glow lets the photo show through the dark parts of the visualizer. LED Stage and Photo warp also use the photo. It stays on this device and goes to a TV or PC you link.</p>
+      <h5>Split screen</h5>
+      <label class="chk"><input type="checkbox" id="spOn"> Visualizer on top, a liquid mirror below</label>
+      <div id="spBody">
+        <div class="lab-sel"><span>Bottom half</span><select id="spLow"></select></div>
+        <div class="ctl"><label for="spAt">Split line</label><output id="oSpAt"></output><input type="range" id="spAt" min="25" max="75" step="1"></div>
+        <div class="ctl"><label for="spMirror">Mirror</label><output id="oSpMirror"></output><input type="range" id="spMirror" min="0" max="100" step="1"></div>
+        <div class="ctl"><label for="spLiquid">Liquid ripple</label><output id="oSpLiquid"></output><input type="range" id="spLiquid" min="0" max="200" step="1"></div>
+        <div class="ctl"><label for="spReach">Mirror reach</label><output id="oSpReach"></output><input type="range" id="spReach" min="10" max="100" step="1"></div>
+        <div class="ctl"><label for="spClip">Clip follows the music</label><output id="oSpClip"></output><input type="range" id="spClip" min="0" max="100" step="1"></div>
+        <div class="ctl"><label for="spBright">Clip brightness</label><output id="oSpBright"></output><input type="range" id="spBright" min="20" max="150" step="1"></div>
+        <p class="note">Tap the bottom half (or press V) for the next clip. The clips loop silently and speed up with the music.</p>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="bgIn" accept="image/*" hidden>
+  <div class="bgsheet" id="tvSheet" hidden role="dialog" aria-modal="true" aria-labelledby="tvTitle">
+    <div class="hbox">
+      <div class="hhead"><h4 id="tvTitle">Show on a TV</h4><button class="btn sm" id="tvClose" type="button">Close</button></div>
+      <div id="tvSend">
+        <h5>Any TV with a web browser</h5>
+        <p class="note">Samsung, LG, Fire TV (Silk) and others: open the TV's web browser and go to this address. Your phone keeps listening to the music and the TV draws the picture itself, so it stays sharp.</p>
+        <div class="tvurl" id="tvUrl">Starting…</div>
+        <p class="note" id="tvNoWifi" hidden></p>
+        <h5>Fire TV or Android TV with Spectral Drift</h5>
+        <p class="note">Install Spectral Drift on the TV, open it and choose Watch your phone. It finds this phone on the Wi-Fi.</p>
+        <p class="note"><b id="tvCount">No TV is watching yet.</b> Keep Spectral Drift open on the phone while you watch.</p>
+      </div>
+      <div id="tvWatchBox" hidden>
+        <h5>Watch your phone</h5>
+        <p class="note">Open Spectral Drift on your phone (same Wi-Fi). It shows up here, and this TV draws whatever your phone is playing.</p>
+        <div id="tvPhones"></div>
       </div>
     </div>
   </div>
@@ -429,6 +522,21 @@ body.ui-hidden.interactive .showbtn{display:grid}
               <option value="art">Artwork ring</option>
               <option value="reactor">Reactor</option>
             </optgroup>
+            <optgroup label="Neon stage">
+              <option value="ledwall">LED Stage</option>
+              <option value="neonwave">Neon Wave</option>
+              <option value="ribbon">Spectral Ribbon</option>
+              <option value="synth">Synthwave</option>
+              <option value="scope">Phosphor scope</option>
+            </optgroup>
+            <optgroup label="Trance">
+              <option value="julia">Julia fractal drift</option>
+              <option value="flow">Flow field</option>
+              <option value="lava">Lava lamp</option>
+              <option value="aurora">Aurora</option>
+              <option value="ripple">Water ripples</option>
+              <option value="warp">Photo warp</option>
+            </optgroup>
           </select>
         </div>
         <div class="lab-sel"><span id="fxLabel">Effect</span>
@@ -452,6 +560,17 @@ body.ui-hidden.interactive .showbtn{display:grid}
           <select id="fxsel-memory" aria-label="Song Memory dials" hidden></select>
           <select id="fxsel-classic" aria-label="Classic part" hidden></select>
           <select id="fxsel-reactor" aria-label="Reactor component" hidden></select>
+          <select id="fxsel-ledwall" aria-label="LED Stage dials" hidden></select>
+          <select id="fxsel-neonwave" aria-label="Neon Wave dials" hidden></select>
+          <select id="fxsel-ribbon" aria-label="Spectral Ribbon dials" hidden></select>
+          <select id="fxsel-synth" aria-label="Synthwave dials" hidden></select>
+          <select id="fxsel-scope" aria-label="Phosphor scope dials" hidden></select>
+          <select id="fxsel-julia" aria-label="Julia fractal drift dials" hidden></select>
+          <select id="fxsel-flow" aria-label="Flow field dials" hidden></select>
+          <select id="fxsel-lava" aria-label="Lava lamp dials" hidden></select>
+          <select id="fxsel-aurora" aria-label="Aurora dials" hidden></select>
+          <select id="fxsel-ripple" aria-label="Water ripples dials" hidden></select>
+          <select id="fxsel-warp" aria-label="Photo warp dials" hidden></select>
         </div>
       </div>
       <div class="row step-row">
@@ -677,6 +796,94 @@ body.ui-hidden.interactive .showbtn{display:grid}
           <button class="btn sm" data-mode-act="reset">Reset dials</button>
         </div>
       </section>
+      <section id="sec-ledwall" hidden>
+        <h2>LED Stage <small>your photo, the LED wall and the lights</small></h2>
+        <div class="panel" id="panel-ledwall"></div>
+        <div class="row">
+          <button class="btn sm" data-mode-act="mutate">Mutate dials</button>
+          <button class="btn sm" data-mode-act="reset">Reset dials</button>
+        </div>
+      </section>
+      <section id="sec-neonwave" hidden>
+        <h2>Neon Wave <small>a wave on a liquid mirror</small></h2>
+        <div class="panel" id="panel-neonwave"></div>
+        <div class="row">
+          <button class="btn sm" data-mode-act="mutate">Mutate dials</button>
+          <button class="btn sm" data-mode-act="reset">Reset dials</button>
+        </div>
+      </section>
+      <section id="sec-ribbon" hidden>
+        <h2>Spectral Ribbon <small>the spectrum, line by line</small></h2>
+        <div class="panel" id="panel-ribbon"></div>
+        <div class="row">
+          <button class="btn sm" data-mode-act="mutate">Mutate dials</button>
+          <button class="btn sm" data-mode-act="reset">Reset dials</button>
+        </div>
+      </section>
+      <section id="sec-synth" hidden>
+        <h2>Synthwave <small>neon sun and grid road</small></h2>
+        <div class="panel" id="panel-synth"></div>
+        <div class="row">
+          <button class="btn sm" data-mode-act="mutate">Mutate dials</button>
+          <button class="btn sm" data-mode-act="reset">Reset dials</button>
+        </div>
+      </section>
+      <section id="sec-scope" hidden>
+        <h2>Phosphor scope <small>the waveform on an oscilloscope</small></h2>
+        <div class="panel" id="panel-scope"></div>
+        <div class="row">
+          <button class="btn sm" data-mode-act="mutate">Mutate dials</button>
+          <button class="btn sm" data-mode-act="reset">Reset dials</button>
+        </div>
+      </section>
+      <section id="sec-julia" hidden>
+        <h2>Julia fractal drift <small>drag to steer</small></h2>
+        <div class="panel" id="panel-julia"></div>
+        <div class="row">
+          <button class="btn sm" data-mode-act="mutate">Mutate dials</button>
+          <button class="btn sm" data-mode-act="reset">Reset dials</button>
+        </div>
+      </section>
+      <section id="sec-flow" hidden>
+        <h2>Flow field <small>hold to pull · double-tap to scatter</small></h2>
+        <div class="panel" id="panel-flow"></div>
+        <div class="row">
+          <button class="btn sm" data-mode-act="mutate">Mutate dials</button>
+          <button class="btn sm" data-mode-act="reset">Reset dials</button>
+        </div>
+      </section>
+      <section id="sec-lava" hidden>
+        <h2>Lava lamp <small>tap to pop a blob</small></h2>
+        <div class="panel" id="panel-lava"></div>
+        <div class="row">
+          <button class="btn sm" data-mode-act="mutate">Mutate dials</button>
+          <button class="btn sm" data-mode-act="reset">Reset dials</button>
+        </div>
+      </section>
+      <section id="sec-aurora" hidden>
+        <h2>Aurora <small>northern lights</small></h2>
+        <div class="panel" id="panel-aurora"></div>
+        <div class="row">
+          <button class="btn sm" data-mode-act="mutate">Mutate dials</button>
+          <button class="btn sm" data-mode-act="reset">Reset dials</button>
+        </div>
+      </section>
+      <section id="sec-ripple" hidden>
+        <h2>Water ripples <small>tap or drag to drop</small></h2>
+        <div class="panel" id="panel-ripple"></div>
+        <div class="row">
+          <button class="btn sm" data-mode-act="mutate">Mutate dials</button>
+          <button class="btn sm" data-mode-act="reset">Reset dials</button>
+        </div>
+      </section>
+      <section id="sec-warp" hidden>
+        <h2>Photo warp <small>tap to glitch · double-tap for a new photo</small></h2>
+        <div class="panel" id="panel-warp"></div>
+        <div class="row">
+          <button class="btn sm" data-mode-act="mutate">Mutate dials</button>
+          <button class="btn sm" data-mode-act="reset">Reset dials</button>
+        </div>
+      </section>
       <section id="sec-milk">
         <h2>MilkDrop presets <small id="presetCount">0</small></h2>
         <input type="text" id="presetSearch" placeholder="Filter presets…" aria-label="Filter presets">
@@ -773,6 +980,7 @@ body.ui-hidden.interactive .showbtn{display:grid}
           <div class="ctl"><label for="pStrobe">Beat strobe</label><output id="oPStrobe">off</output><input type="range" id="pStrobe" min="0" max="100" step="1" value="0"><span class="why">A flash on every beat. Go easy: strong flashing can be unpleasant.</span></div>
           <div class="ctl"><label for="pVhs">VHS wobble</label><output id="oPVhs">off</output><input type="range" id="pVhs" min="0" max="100" step="1" value="0"><span class="why">Tracking wobble, color bleed and noise bands.</span></div>
           <div class="row"><button class="btn sm" id="btnPostOff" type="button">All off</button></div>
+          <label class="chk" id="ripRow"><input type="checkbox" id="ripOn"> Touch ripples <small class="edtag">press or drag the picture</small></label>
           <h3 class="subh">Color grade <small id="gradeTag" class="edtag">neutral</small></h3>
           <p class="note">One grade for every visualizer. Hyperspace and 3D scenes follow it unless the scene's own Color switch is on.</p>
           <div class="ctl"><label for="gHue">Hue shift</label><output id="oGHue">0°</output><input type="range" id="gHue" min="0" max="360" step="1" value="0"></div>
@@ -936,7 +1144,7 @@ body.ui-hidden.interactive .showbtn{display:grid}
 const $ = s => document.querySelector(s);
 const clamp = (v,a,b) => v<a?a:v>b?b:v;
 const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
-const ENGINES = ['milk','avs','classic','hyper','weave','box','deep','tonnetz','cymatic','terrain','attract','memory','ink','swarm','mandala','laser','rd','life','art','reactor'];   // picker order: the E key and the 1–0 keys follow it
+const ENGINES = ['milk','avs','classic','hyper','weave','box','deep','tonnetz','cymatic','terrain','attract','memory','ink','swarm','mandala','laser','rd','life','art','reactor','ledwall','neonwave','ribbon','synth','scope','julia','flow','lava','aurora','ripple','warp'];   // picker order: the E key and the 1–0 keys follow it
 const WALL = /wallpaper/.test(location.hash);   // #wallpaper: no UI, driven by a host (Android live wallpaper, Lively, Wallpaper Engine, Cast receiver)
 
 /* ================= defaults ================= */
@@ -1566,6 +1774,174 @@ MODE_DEF.life = { rules:{ rule:'cycle', cell:6, rate:18, beatSeed:1.2, hitSeed:0
 MODE_DEF.art = { ring:{ size:0.42, bars:96, length:0.25, width:0.55, mirror:true, spin:0.15, bounce:0.8, wave:0.8 },
                  look:{ pal:'image', hueSpeed:0, glow:0.6, leak:1, bg:0.6, trail:0.5 } };
 
+/* ---------- 1.7 visualizers: dials ---------- */
+const LOOK_PAL = (def) => [
+  { t:'select', k:'pal', l:'Color scheme', o:PAL_OPTS, tip:'The color palette.' },
+  { t:'range', k:'hueSpeed', l:'Hue drift', min:0, max:90, step:1, fmt:v=>v+'°/s', tip:'How fast the colors cycle.' } ];
+MODE_UI.julia = {
+  drift: { label:'Drift', desc:'A Julia set: every pixel is a point that either escapes or stays forever under z → z² + c. The constant c wanders with the music, so the shape keeps melting from one form into the next. Drag to steer c yourself.', controls:[
+    { t:'select', k:'shape', l:'Fractal', o:[['julia','Julia (morphing)'],['mandel','Mandelbrot dive'],['tricorn','Tricorn dive']], tip:'Julia morphs in place; the dives zoom slowly into famous spots and move on.' },
+    { t:'range', k:'speed', l:'Drift speed', min:0, max:3, step:0.01, tip:'How fast c travels (or how fast the dive zooms).' },
+    { t:'range', k:'mid', l:'Mids push drift', min:0, max:2, step:0.01, tip:'The mids speed the drift up.' },
+    { t:'range', k:'bass', l:'Bass zoom', min:0, max:2, step:0.01, tip:'The bass breathes the zoom.' },
+    { t:'range', k:'beat', l:'Beat kick', min:0, max:2, step:0.01, tip:'Every beat nudges the shape and the zoom.' },
+    { t:'range', k:'zoom', l:'Zoom', min:0.5, max:4, step:0.01, tip:'How close you are to the set (Julia).' },
+    { t:'range', k:'detail', l:'Detail', min:40, max:300, step:10, tip:'Iterations per pixel. More is finer and heavier.' } ] },
+  look: { label:'Look', desc:'Colors, glow and the spectrum shimmer.', controls:[ ...LOOK_PAL(),
+    { t:'range', k:'glow', l:'Glow', min:0, max:1, step:0.01, tip:'Light along the edges of the set.' },
+    { t:'range', k:'bands', l:'Spectrum shimmer', min:0, max:2, step:0.01, tip:'The bands of color brighten with the spectrum.' },
+    { t:'range', k:'soft', l:'Brightness curve', min:0.5, max:3, step:0.01, tip:'Lifts the dark outer bands.' },
+    { t:'range', k:'spin', l:'Spin', min:-1, max:1, step:0.01, tip:'Slowly turns the picture.' } ] }
+};
+MODE_DEF.julia = { drift:{ shape:'julia', speed:0.6, mid:1, bass:0.6, beat:0.8, zoom:1.1, detail:140 }, look:{ pal:'nebula', hueSpeed:6, glow:0.5, bands:0.8, soft:1.4, spin:0.1 } };
+MODE_UI.flow = {
+  current: { label:'Current', desc:'Particles follow an invisible current made of slowly shifting waves. The mids change the current, the kick pushes everything outward. Hold on the picture to pull them in, double-tap to scatter.', controls:[
+    { t:'range', k:'count', l:'Particles', min:300, max:8000, step:100, tip:'More particles, denser streams. Fast quality uses fewer.' },
+    { t:'range', k:'speed', l:'Speed', min:0.1, max:4, step:0.05, tip:'How fast they travel; the level speeds them up.' },
+    { t:'range', k:'scale', l:'Current size', min:0.3, max:6, step:0.05, tip:'Small = many tight swirls, large = broad rivers.' },
+    { t:'range', k:'twist', l:'Twist', min:0.1, max:2, step:0.01, tip:'How sharply the current turns.' },
+    { t:'range', k:'change', l:'Current change', min:0, max:3, step:0.01, tip:'How fast the current itself moves.' },
+    { t:'range', k:'push', l:'Kick push', min:0, max:3, step:0.01, tip:'Every beat blows the particles outward.' },
+    { t:'range', k:'life', l:'Lifetime', min:0, max:3, step:0.05, tip:'How long a particle lives before it respawns.' } ] },
+  look: { label:'Look', desc:'Colors, trails and sparkle.', controls:[ ...LOOK_PAL(),
+    { t:'select', k:'colorBy', l:'Color by', o:[['position','Position'],['direction','Direction']], tip:'What decides each particle\'s color.' },
+    { t:'range', k:'trail', l:'Trails', min:0, max:0.98, step:0.01, tip:'How long the streaks stay.' },
+    { t:'range', k:'width', l:'Line width', min:0.5, max:4, step:0.1, tip:'Thickness of each streak.' },
+    { t:'range', k:'glow', l:'Brightness', min:0, max:1, step:0.01, tip:'How bright each streak is.' },
+    { t:'range', k:'sparkle', l:'Hat sparkle', min:0, max:2, step:0.01, tip:'The highs light up random particles.' } ] }
+};
+MODE_DEF.flow = { current:{ count:2600, speed:1.2, scale:2, twist:0.9, change:0.6, push:1, life:1 }, look:{ pal:'aurora', hueSpeed:8, colorBy:'position', trail:0.9, width:1.2, glow:0.5, sparkle:0.8 } };
+MODE_UI.synth = {
+  road: { label:'Road', desc:'An endless neon grid road toward a striped sun. The mountains on the horizon are the spectrum (bass in the middle), and the grid pumps with the bass.', controls:[
+    { t:'range', k:'speed', l:'Speed', min:0, max:4, step:0.01, tip:'How fast you drive; the level speeds it up.' },
+    { t:'range', k:'pump', l:'Bass pump', min:0, max:2, step:0.01, tip:'How hard the grid and sun pulse with the bass.' },
+    { t:'range', k:'mount', l:'Mountain height', min:0, max:2, step:0.01, tip:'How tall the spectrum mountains grow.' },
+    { t:'range', k:'horizon', l:'Horizon', min:0.25, max:0.6, step:0.01, tip:'Where the horizon sits.' } ] },
+  look: { label:'Look', desc:'Sun, glow and stars. Rainbow, Nebula and Ember look the most 80s.', controls:[ ...LOOK_PAL(),
+    { t:'range', k:'sun', l:'Sun size', min:0.08, max:0.4, step:0.01, tip:'Radius of the sun.' },
+    { t:'range', k:'glow', l:'Glow', min:0, max:2, step:0.01, tip:'Haze around the sun.' },
+    { t:'range', k:'grid', l:'Grid brightness', min:0, max:2, step:0.01, tip:'How bright the grid lines are.' },
+    { t:'range', k:'stars', l:'Stars', min:0, max:1, step:0.01, tip:'How many stars.' } ] }
+};
+MODE_DEF.synth = { road:{ speed:1, pump:1, mount:1, horizon:0.42 }, look:{ pal:'nebula', hueSpeed:0, sun:0.22, glow:1, grid:1, stars:0.6 } };
+MODE_UI.scope = {
+  beam: { label:'Beam', desc:'An oscilloscope with a phosphor screen. XY plots the sound against a delayed copy of itself, which turns notes into loops and knots; Line is the classic sweep.', controls:[
+    { t:'select', k:'mode', l:'Mode', o:[['xy','XY (delay)'],['line','Line sweep'],['circle','Circle'],['flower','Flower']], tip:'How the waveform is traced.' },
+    { t:'range', k:'lag', l:'Delay', min:1, max:120, step:1, tip:'XY only: how far behind the second copy runs. Small = thin lines, large = open loops.' },
+    { t:'range', k:'petals', l:'Petals', min:2, max:12, step:1, tip:'Flower only: number of petals.' },
+    { t:'range', k:'size', l:'Size', min:0.3, max:2, step:0.01, tip:'Size of the figure.' },
+    { t:'range', k:'width', l:'Beam width', min:0.5, max:4, step:0.1, tip:'Thickness of the trace.' },
+    { t:'range', k:'spin', l:'Spin', min:-2, max:2, step:0.01, tip:'Turns the figure.' },
+    { t:'range', k:'pump', l:'Beat pump', min:0, max:2, step:0.01, tip:'The figure grows on the beat.' } ] },
+  look: { label:'Look', desc:'Phosphor color, afterglow and the grid.', controls:[
+    { t:'select', k:'color', l:'Phosphor', o:[['green','Green'],['amber','Amber'],['blue','Blue'],['white','White'],['pal','Color scheme below']], tip:'The color of the screen.' }, ...LOOK_PAL(),
+    { t:'range', k:'afterglow', l:'Afterglow', min:0, max:0.97, step:0.01, tip:'How long the trace lingers.' },
+    { t:'range', k:'glow', l:'Bloom', min:0, max:2, step:0.01, tip:'The soft halo around the beam.' },
+    { t:'range', k:'grid', l:'Graticule', min:0, max:1, step:0.01, tip:'The measuring grid on the screen.' } ] }
+};
+MODE_DEF.scope = { beam:{ mode:'circle', lag:24, petals:5, size:1, width:1.4, spin:0, pump:0.6 }, look:{ color:'green', pal:'aurora', hueSpeed:10, afterglow:0.82, glow:1, grid:0.5 } };
+MODE_UI.lava = {
+  wax: { label:'Wax', desc:'A lava lamp: blobs drift, merge and split. Each blob swells with its band (bass, mids or highs) and beats make one bubble up. Tap to pop one.', controls:[
+    { t:'range', k:'blobs', l:'Blobs', min:3, max:12, step:1, tip:'How many blobs.' },
+    { t:'range', k:'size', l:'Blob size', min:0.4, max:2.5, step:0.01, tip:'How big they are.' },
+    { t:'range', k:'speed', l:'Drift', min:0, max:3, step:0.01, tip:'How fast they wander.' },
+    { t:'range', k:'pulse', l:'Band swell', min:0, max:2, step:0.01, tip:'How much each blob swells with its band.' },
+    { t:'range', k:'bubble', l:'Beat bubble', min:0, max:3, step:0.01, tip:'How big a blob gets on the beat.' } ] },
+  look: { label:'Look', desc:'Wax colors, gloss and the glass.', controls:[ ...LOOK_PAL(),
+    { t:'range', k:'gloss', l:'Gloss', min:0, max:1.5, step:0.01, tip:'Shine on the wax.' },
+    { t:'range', k:'glass', l:'Glass glow', min:0, max:2, step:0.01, tip:'Light in the lamp around the wax.' },
+    { t:'range', k:'soft', l:'Softness', min:0.02, max:0.6, step:0.01, tip:'How soft the edges of the wax are.' } ] }
+};
+MODE_DEF.lava = { wax:{ blobs:8, size:1, speed:0.8, pulse:0.8, bubble:1 }, look:{ pal:'ember', hueSpeed:4, gloss:0.7, glass:1, soft:0.12 } };
+MODE_UI.aurora = {
+  sky: { label:'Sky', desc:'Northern lights: a crimson glow across the upper sky and a green curtain on the horizon with flickering rays, behind drifting clouds. The bass lights the sky, the mids ripple the curtain, the highs shimmer the rays.', controls:[
+    { t:'range', k:'curtain', l:'Curtain', min:0, max:2, step:0.01, tip:'How strongly the green curtain follows the spectrum.' },
+    { t:'range', k:'rays', l:'Rays', min:0, max:1, step:0.01, tip:'The vertical streaks in the curtain.' },
+    { t:'range', k:'shimmer', l:'Shimmer', min:0, max:2, step:0.01, tip:'How fast the rays flicker; the highs speed it up.' },
+    { t:'range', k:'red', l:'Upper glow', min:0, max:2, step:0.01, tip:'The red glow high in the sky.' },
+    { t:'range', k:'clouds', l:'Clouds', min:0, max:1, step:0.01, tip:'Dark clouds drifting in front of the lights.' },
+    { t:'range', k:'drift', l:'Drift', min:0, max:3, step:0.01, tip:'How fast everything moves.' },
+    { t:'range', k:'horizon', l:'Horizon', min:0.05, max:0.45, step:0.01, tip:'Where the mountains meet the sky.' } ] },
+  look: { label:'Look', desc:'Colors, stars and the mountains.', controls:[
+    { t:'select', k:'colors', l:'Colors', o:[['photo','Red and green (storm aurora)'],['green','Classic green and blue'],['violet','Violet and teal'],['pal','Color scheme below']], tip:'The two colors of the lights.' }, ...LOOK_PAL(),
+    { t:'range', k:'stars', l:'Stars', min:0, max:1, step:0.01, tip:'How many stars.' },
+    { t:'check', k:'mountains', l:'Mountains', tip:'A mountain ridge along the bottom.' } ] }
+};
+MODE_DEF.aurora = { sky:{ curtain:1, rays:0.8, shimmer:0.8, red:1, clouds:0.55, drift:1, horizon:0.16 }, look:{ colors:'photo', pal:'aurora', hueSpeed:0, stars:0.7, mountains:true } };
+MODE_UI.ripple = {
+  water: { label:'Water', desc:'A dark pool. Every beat drops a ripple that spreads and bounces off the edges, snares drop smaller ones and the highs add rain. Tap or drag to make your own.', controls:[
+    { t:'range', k:'beat', l:'Beat drops', min:0, max:2, step:0.01, tip:'How hard beats hit the water.' },
+    { t:'range', k:'rain', l:'Rain', min:0, max:2, step:0.01, tip:'Small drops from the highs.' },
+    { t:'range', k:'size', l:'Drop size', min:0.2, max:2, step:0.01, tip:'How wide each drop is.' },
+    { t:'range', k:'calm', l:'Ripples last', min:0, max:1, step:0.01, tip:'How long ripples keep going before the water calms.' },
+    { t:'range', k:'refract', l:'Refraction', min:0, max:2, step:0.01, tip:'How much the ripples bend what is under the water.' } ] },
+  look: { label:'Look', desc:'Colors, shine and what lies under the water.', controls:[ ...LOOK_PAL(),
+    { t:'range', k:'shine', l:'Shine', min:0, max:2, step:0.01, tip:'Highlights on the ripples.' },
+    { t:'range', k:'depth', l:'Pool light', min:0, max:2, step:0.01, tip:'How bright the bottom of the pool is.' },
+    { t:'range', k:'photo', l:'Your photo underneath', min:0, max:1, step:0.01, tip:'Puts your background photo (or loaded image) under the water.' } ] }
+};
+MODE_DEF.ripple = { water:{ beat:1, rain:0.5, size:1, calm:0.6, refract:1 }, look:{ pal:'ice', hueSpeed:4, shine:1, depth:1, photo:0 } };
+MODE_UI.warp = {
+  motion: { label:'Warp', desc:'Your photo, bent by the music: ripples from the bass, liquid flow from the mids, RGB split from the highs and slice glitches on the beat. Uses your background photo, or the image you loaded. Tap for a glitch burst, double-tap for a new photo.', controls:[
+    { t:'imgbtn' },
+    { t:'range', k:'ripple', l:'Bass ripples', min:0, max:2, step:0.01, tip:'Rings spreading from the middle.' },
+    { t:'range', k:'liquid', l:'Liquid flow', min:0, max:2, step:0.01, tip:'The photo flows like liquid.' },
+    { t:'range', k:'zoom', l:'Zoom pulse', min:0, max:2, step:0.01, tip:'Zooms in on the bass and beat.' },
+    { t:'range', k:'kaleido', l:'Kaleidoscope', min:0, max:12, step:1, tip:'Mirror segments around the middle (0 = off).' },
+    { t:'check', k:'mirror', l:'Mirror left and right' },
+    { t:'range', k:'rgb', l:'RGB split', min:0, max:3, step:0.01, tip:'Red and blue drift apart on the highs.' },
+    { t:'range', k:'slice', l:'Slice glitch', min:0, max:2, step:0.01, tip:'Horizontal slices jump sideways on the beat.' },
+    { t:'range', k:'spin', l:'Spin', min:-1, max:1, step:0.01, tip:'Slowly turns the photo.' } ] },
+  look: { label:'Look', desc:'Tint.', controls:[ ...LOOK_PAL(),
+    { t:'range', k:'tint', l:'Tint', min:0, max:1, step:0.01, tip:'Colors the photo with the palette.' } ] }
+};
+MODE_DEF.warp = { motion:{ ripple:0.8, liquid:0.6, zoom:0.6, kaleido:0, mirror:false, rgb:0.6, slice:0.5, spin:0 }, look:{ pal:'nebula', hueSpeed:10, tint:0 } };
+MODE_UI.ledwall = {
+  wall: { label:'LED wall', desc:'A club LED wall: a spectrum ring in the middle and bar walls either side, mirrored about the middle line.', controls:[
+    { t:'range', k:'react', l:'Reaction', min:0.2, max:2.5, step:0.01, tip:'How far the bars reach.' },
+    { t:'range', k:'ring', l:'Ring size', min:0.4, max:2, step:0.01, tip:'Size of the ring.' },
+    { t:'range', k:'bars', l:'Bars', min:0.4, max:2, step:0.01, tip:'How many bars in the side walls.' },
+    { t:'range', k:'width', l:'Wall width', min:0.4, max:1.2, step:0.01, tip:'How far the side walls reach.' },
+    { t:'range', k:'height', l:'Wall height', min:0.2, max:0.6, step:0.01, tip:'Where the wall sits, from the top.' } ] },
+  lights: { label:'Lights', desc:'Beams from the truss, haze and strobe.', controls:[
+    { t:'range', k:'beams', l:'Beams', min:0, max:12, step:1, tip:'How many moving lights.' },
+    { t:'range', k:'sweep', l:'Sweep', min:0, max:3, step:0.01, tip:'How fast the beams swing; the level speeds them up.' },
+    { t:'range', k:'intensity', l:'Beam brightness', min:0, max:2, step:0.01, tip:'How bright the beams are.' },
+    { t:'range', k:'haze', l:'Haze', min:0, max:2, step:0.01, tip:'Colored haze in the room.' },
+    { t:'range', k:'strobe', l:'Strobe', min:0, max:1, step:0.01, tip:'A white flash on strong beats.' } ] },
+  look: { label:'Look', desc:'Colors, glow and the room. With Use my photo on, your background photo (or loaded image) is the venue.', controls:[ ...LOOK_PAL(),
+    { t:'check', k:'usePhoto', l:'Use my photo as the venue' },
+    { t:'range', k:'dim', l:'Darken photo', min:0, max:0.95, step:0.01, tip:'Darkens the photo so the LEDs stand out.' },
+    { t:'range', k:'glow', l:'LED glow', min:0, max:1.5, step:0.01, tip:'Bloom around the LEDs.' },
+    { t:'check', k:'crowd', l:'Crowd', tip:'Silhouettes of a crowd along the bottom.' } ] }
+};
+MODE_DEF.ledwall = { wall:{ react:1, ring:1, bars:1, width:0.9, height:0.36 }, lights:{ beams:6, sweep:1, intensity:1, haze:0.8, strobe:0.15 }, look:{ pal:'rainbow', hueSpeed:12, usePhoto:true, dim:0.35, glow:0.8, crowd:true } };
+MODE_UI.neonwave = {
+  wave: { label:'Wave', desc:'A glowing spectrum wave standing on a floor that mirrors it like liquid, with a tunnel of light beside it.', controls:[
+    { t:'range', k:'height', l:'Wave height', min:0.2, max:1.5, step:0.01, tip:'How tall the wave stands.' },
+    { t:'range', k:'density', l:'Line density', min:0.2, max:1, step:0.01, tip:'How many lines make up the wave.' },
+    { t:'range', k:'tunnel', l:'Tunnel', min:0, max:1.5, step:0.01, tip:'The ring tunnel on the right (0 = off, the wave goes full width).' },
+    { t:'range', k:'horizon', l:'Floor line', min:0.45, max:0.8, step:0.01, tip:'Where the floor starts.' } ] },
+  look: { label:'Look', desc:'Colors, the mirror and the floor tiles.', controls:[ ...LOOK_PAL(),
+    { t:'range', k:'mirror', l:'Mirror', min:0, max:1, step:0.01, tip:'How strong the reflection on the floor is.' },
+    { t:'range', k:'liquid', l:'Liquid ripple', min:0, max:2, step:0.01, tip:'How much the reflection ripples; the bass adds more.' },
+    { t:'range', k:'tiles', l:'Floor tiles', min:0, max:1.5, step:0.01, tip:'Colored floor tiles lit by the spectrum.' },
+    { t:'range', k:'glow', l:'Crest glow', min:0, max:2, step:0.01, tip:'The halo along the top of the wave.' } ] }
+};
+MODE_DEF.neonwave = { wave:{ height:0.9, density:0.6, tunnel:0.8, horizon:0.6 }, look:{ pal:'rainbow', hueSpeed:6, mirror:0.7, liquid:0.8, tiles:0.7, glow:1 } };
+MODE_UI.ribbon = {
+  ribbon: { label:'Ribbon', desc:'Every moment of the spectrum is drawn as a ridgeline; older ones step back into the distance, building a glowing ribbon of the last few seconds.', controls:[
+    { t:'range', k:'lines', l:'Lines', min:8, max:90, step:1, tip:'How many moments are kept.' },
+    { t:'range', k:'rate', l:'Speed', min:0.2, max:3, step:0.01, tip:'How often a new line is added.' },
+    { t:'range', k:'height', l:'Height', min:0.2, max:2, step:0.01, tip:'How tall the peaks reach.' },
+    { t:'range', k:'depth', l:'Depth', min:0, max:2, step:0.01, tip:'How far older lines step back.' },
+    { t:'range', k:'base', l:'Baseline', min:0.4, max:0.95, step:0.01, tip:'Where the newest line sits.' } ] },
+  look: { label:'Look', desc:'Colors, width and fill.', controls:[ ...LOOK_PAL(),
+    { t:'range', k:'width', l:'Line width', min:0.5, max:4, step:0.1, tip:'Thickness of each line.' },
+    { t:'range', k:'bright', l:'Brightness', min:0.2, max:1.5, step:0.01, tip:'How bright the lines are.' },
+    { t:'range', k:'fill', l:'Fill', min:0, max:1, step:0.01, tip:'A faint fill under each line.' } ] }
+};
+MODE_DEF.ribbon = { ribbon:{ lines:48, rate:1, height:1, depth:1, base:0.72 }, look:{ pal:'rainbow', hueSpeed:4, width:1.4, bright:0.9, fill:0.2 } };
 const MODE_KEYS = Object.keys(MODE_UI);
 
 /* ================= 3D Worlds (PC): ten raymarched scenes ================= */
@@ -1657,6 +2033,11 @@ const ECHO_OPTS = [['zoomin','Tunnel (flows outward)'],['zoomout','Pull back (fl
 const ECHO_KEYS = Object.keys(ECHO);
 const AUTO_OPTS = [['off','Off: stay on what I pick'],['15','Every 15 seconds'],['30','Every 30 seconds'],['60','Every minute'],['120','Every 2 minutes'],['beat','On strong beats']];
 
+const BG_DEF = { on:true, trans:0.35, vis:1, blur:0, mix:'screen', fit:'cover' };
+const BG_MIX = [['screen','Glow (black lets the photo through)'],['lighten','Lighten'],['overlay','Overlay'],['soft-light','Soft light'],['difference','Difference'],['normal','Normal (use Visualizer opacity)']];
+const SPLIT_CLIPS = [['ocean','Night ocean'],['rain','Neon rain street'],['chrome','Liquid chrome'],['ink','Ink in water'],['lava','Lava flow'],['aurora','Aurora lake'],['storm','Storm aurora']];
+const SPLIT_LOW = [['mirror','Mirror only'],['photo','Your background photo'], ...SPLIT_CLIPS];
+const SPLIT_DEF = { on:false, at:0.5, low:'ocean', mirror:0.75, liquid:1, reach:0.6, clipSpeed:0.4, clipBright:0.85 };
 const DEF = { v:4, engine:'hyper', preset:'', sens:1.2, rel:0.80, thr:1.35, vol:80, autoCycle:false, beatSwitch:false, cycle:20, blend:2.7, quality:1, motion:1, colorPulse:0.5, hyq:1,
   motionSens:1, colorSens:1, trails:0, echoMode:'zoomin', echoAmt:1, echoHue:0, d3q:1, drvB:1, drvM:1, drvH:1, drvK:1, dyn:0.7, bright:1, react:1, auto:'off', autoWhat:'scenes', lookFade:0, palA:'#ff6b3d', palB:'#3fd7c7' };
 const GRADE_DEF = { hue:0, hueSpeed:0, sat:1, bright:1, contrast:1, chroma:0, vig:0 };
@@ -1688,6 +2069,10 @@ function buildState(j){ let S;
   S.echoAmt = num(S.echoAmt, 0, 3, 1); S.lookFade = num(S.lookFade, 0, 10, 0); if (!['scenes','looks','all'].includes(S.autoWhat)) S.autoWhat = 'scenes';
   for (const k in GRADE_DEF) S.grade[k] = num(S.grade[k], k==='bright'?0.2:k==='contrast'?0.5:0, k==='hue'?360:k==='hueSpeed'?90:k==='sat'?2:k==='bright'?3:k==='contrast'?2:k==='chroma'?1.5:1, GRADE_DEF[k]);
   for (const k in POST_DEF) S.post[k] = num(S.post[k], 0, 1, 0);
+  S.bg = Object.assign({}, BG_DEF, (j.bg && typeof j.bg === 'object') ? j.bg : {}); S.split = Object.assign({}, SPLIT_DEF, (j.split && typeof j.split === 'object') ? j.split : {});
+  S.bg.trans = num(S.bg.trans, 0, 1, BG_DEF.trans); S.bg.vis = num(S.bg.vis, 0.1, 1, 1); S.bg.blur = num(S.bg.blur, 0, 24, 0); if (!BG_MIX.some(o => o[0] === S.bg.mix)) S.bg.mix = 'screen';
+  S.split.at = num(S.split.at, 0.25, 0.75, 0.5); S.split.mirror = num(S.split.mirror, 0, 1, 0.75); S.split.liquid = num(S.split.liquid, 0, 2, 1); S.split.reach = num(S.split.reach, 0.1, 1, 0.6);
+  S.split.clipSpeed = num(S.split.clipSpeed, 0, 1, 0.4); S.split.clipBright = num(S.split.clipBright, 0.2, 1.5, 0.85); if (!SPLIT_LOW.some(o => o[0] === S.split.low)) S.split.low = 'ocean';
   if (!/^#[0-9a-f]{6}$/i.test(S.palA)) S.palA = DEF.palA; if (!/^#[0-9a-f]{6}$/i.test(S.palB)) S.palB = DEF.palB;
   // v15: Reaction is one master over both sensitivities. Older settings hand their overall level to it and keep their balance.
   if (j.react === undefined){ const r = clamp(Math.sqrt(S.motionSens*S.colorSens), 0.1, 10);
@@ -2814,6 +3199,7 @@ const UI = {
   swarm: { effects: MODE_UI.swarm }, ink: { effects: MODE_UI.ink }, mandala: { effects: MODE_UI.mandala }, laser: { effects: MODE_UI.laser }, weave: { effects: MODE_UI.weave }, box: { effects: MODE_UI.box }, rd: { effects: MODE_UI.rd }, life: { effects: MODE_UI.life }, art: { effects: MODE_UI.art },
   tonnetz: { effects: MODE_UI.tonnetz }, terrain: { effects: MODE_UI.terrain }, attract: { effects: MODE_UI.attract },
   cymatic: { effects: MODE_UI.cymatic }, memory: { effects: MODE_UI.memory },
+  ledwall: { effects: MODE_UI.ledwall }, neonwave: { effects: MODE_UI.neonwave }, ribbon: { effects: MODE_UI.ribbon }, synth: { effects: MODE_UI.synth }, scope: { effects: MODE_UI.scope }, julia: { effects: MODE_UI.julia }, flow: { effects: MODE_UI.flow }, lava: { effects: MODE_UI.lava }, aurora: { effects: MODE_UI.aurora }, ripple: { effects: MODE_UI.ripple }, warp: { effects: MODE_UI.warp },
   reactor: { effects: {
     feedback: { label:'Feedback', controls:[
       { t:'range', k:'trail', l:'Trail (decay)', min:0.70, max:0.985, step:0.005, fmt:v=>v.toFixed(3) },
@@ -3490,6 +3876,7 @@ const POST_SHOW = `#version 300 es
 precision highp float;
 uniform sampler2D uTex; uniform vec2 uRes; uniform float uFlip, uTime, uBeat, uGrade;
 uniform float uHue, uSat, uBright, uContrast, uChroma, uVig, uBloom, uScan, uPix, uStrobe, uVhs;
+uniform vec4 uRip[8]; uniform int uRipN;
 out vec4 o;
 vec3 hueRot(vec3 c, float h){
   const mat3 toY = mat3(0.299, 0.596, 0.211, 0.587, -0.274, -0.523, 0.114, -0.322, 0.312);
@@ -3500,12 +3887,18 @@ float hash21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32);
 vec3 tex(vec2 uv){ uv = clamp(uv, 0.0, 1.0); return texture(uTex, vec2(uv.x, uFlip > 0.5 ? 1.0 - uv.y : uv.y)).rgb; }
 void main(){
   vec2 uv = gl_FragCoord.xy/uRes; float edge = 1.0;
+  float rl = 0.0;                                            // ripples: xy = where, z = age in seconds, w = strength
+  for (int i = 0; i < 8; i++){ if (i >= uRipN) break; vec4 R = uRip[i]; vec2 dd = (uv - R.xy)*vec2(uRes.x/uRes.y, 1.0);
+    float r = length(dd), k = R.z*0.62 - r;                    // k > 0: the ring front has passed this pixel
+    float env = (k > 0.0 ? exp(-k*3.5) : exp(k*45.0))*exp(-R.z*0.9)*R.w*smoothstep(0.0, 0.07, r)/(1.0 + r*0.8), w = sin(k*36.0)*env;   // smoothstep: no pinch at the touch point itself
+    uv += (dd/max(r, 1e-4))*vec2(uRes.y/uRes.x, 1.0)*w*0.05; rl += w; }
   if (uScan > 0.0){ vec2 c = uv*2.0 - 1.0; c *= 1.0 + 0.07*uScan*dot(c, c); uv = c*0.5 + 0.5; if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) edge = 0.0; }
   if (uVhs > 0.0){ float band = smoothstep(0.0, 0.08, 0.08 - abs(fract(uv.y + uTime*0.11) - 0.5)*0.4), tear = step(0.985, hash21(vec2(floor(uv.y*uRes.y*0.5), floor(uTime*18.0))));
     uv.x += uVhs*(sin(uv.y*31.0 + uTime*7.0)*0.0025 + band*0.012*(hash21(vec2(uv.y*uRes.y, floor(uTime*24.0))) - 0.5) + tear*0.05*(hash21(vec2(uTime, uv.y)) - 0.5)); }
   if (uPix > 0.0){ float cell = 1.0 + uPix*(22.0 + 18.0*uBeat); uv = (floor(uv*uRes/cell) + 0.5)*cell/uRes; }
   vec2 d = (uv - 0.5)*(uChroma*0.02 + uVhs*0.006);
   vec3 c = vec3(tex(uv + d).r, tex(uv).g, tex(uv - d).b);
+  c = c*(1.0 + rl*0.9) + max(rl, 0.0)*vec3(0.16, 0.20, 0.24);
   if (uBloom > 0.0){ vec2 px = (4.0 + 6.0*uBloom)/uRes; vec3 b = vec3(0.0);
     for (int i = 0; i < 8; i++){ float a = float(i)*0.785398; b += tex(uv + vec2(cos(a), sin(a))*px); }
     b += tex(uv + px*2.0) + tex(uv - px*2.0) + tex(uv + vec2(px.x*2.0, -px.y*2.0)) + tex(uv + vec2(-px.x*2.0, px.y*2.0));
@@ -3516,6 +3909,29 @@ void main(){
   if (uStrobe > 0.0){ float f = pow(clamp(uBeat, 0.0, 1.0), 2.0)*uStrobe; c = mix(c, vec3(1.0), f*0.85); }
   o = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
+/* ================= Touch ripples: press the picture and it ripples like water, on every visualizer ================= */
+// Lives in the post pass (POST_SHOW), so no engine needs to know about it: each ripple is a ring that travels outward from
+// the touch, bends the picture as it passes and carries a faint highlight so it also shows on a black area.
+// While no ripple is alive the pass is off again (unless Trails / post effects keep it on), so it costs nothing at rest.
+const RIP = { n:0, list:[], buf:new Float32Array(32), acc:0, MAX:8, LIFE:3.4 };
+// Off on a TV (Android TV, Google TV, Fire TV: a remote has nothing to press the picture with) and in the Windows app:
+// Aaron wants the touch effect on the website and the Android app only (Dec 2026).
+function ripOff(){ if (RIP.off === undefined) RIP.off = !!(window.SDDesktop || (android && typeof android.isTv === 'function' && android.isTv())); return RIP.off; }
+function ripAdd(x, y, k){
+  if (WALL || ripOff() || S.touchRipple === 0 || engine === 'ripple' || y < 0 || y > 1 || x < 0 || x > 1) return;   // Water ripples has its own
+  if (RIP.list.length >= RIP.MAX) RIP.list.shift();
+  RIP.list.push({ x, y:1 - y, t:0, k });
+  if (!RIP.n){ RIP.n = RIP.list.length; postToggle(); }
+}
+// A drag leaves a wake: a weaker ripple every 70 px of travel.
+function ripDrag(x, y, dx, dy){ RIP.acc += Math.hypot(dx, dy); if (RIP.acc > 70){ RIP.acc = 0; ripAdd(x, y, 0.55); } }
+function ripTick(dt){
+  if (!RIP.list.length){ if (RIP.n){ RIP.n = 0; postToggle(); } return; }
+  const L = RIP.list; for (const r of L) r.t += dt/60;
+  while (L.length && L[0].t > RIP.LIFE) L.shift();
+  RIP.n = L.length; if (!RIP.n){ postToggle(); return; }
+  for (let i=0;i<L.length;i++){ const r = L[i], o = i*4; RIP.buf[o] = r.x; RIP.buf[o+1] = r.y; RIP.buf[o+2] = r.t; RIP.buf[o+3] = r.k*(1 + 0.5*A.tBass); }   // bass makes a live ripple hit harder
+}
 const PF = { gen:0, tried:false, ok:false, on:false, gl:null, cv:$('#post'), src:null, tx:[], fb:[], W:0, H:0, cur:0, frame:0, pF:null, pS:null, uF:{}, uS:{} };
 function postInit(){
   if (PF.tried) return PF.ok; PF.tried = true;
@@ -3523,7 +3939,7 @@ function postInit(){
   if (!gl) return false;
   try { PF.pF = hyProgram(gl, POST_FRAG); PF.pS = hyProgram(gl, POST_SHOW); } catch(e){ console.error(e); return false; }
   ['uPrev','uCur','uRes','uDrift','uDecay','uHue','uZoom','uRot','uMirror','uKal','uFirst'].forEach(n => { PF.uF[n] = gl.getUniformLocation(PF.pF, n); });
-  ['uTex','uRes','uFlip','uTime','uBeat','uGrade','uHue','uSat','uBright','uContrast','uChroma','uVig','uBloom','uScan','uPix','uStrobe','uVhs'].forEach(n => { PF.uS[n] = gl.getUniformLocation(PF.pS, n); });
+  ['uTex','uRes','uFlip','uTime','uBeat','uGrade','uHue','uSat','uBright','uContrast','uChroma','uVig','uBloom','uScan','uPix','uStrobe','uVhs','uRip','uRipN'].forEach(n => { PF.uS[n] = gl.getUniformLocation(PF.pS, n); });
   PF.src = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, PF.src);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -3545,7 +3961,7 @@ function postSize(){
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); PF.W = W; PF.H = H; PF.frame = 0;
 }
 function postToggle(){
-  const want = (S.trails > 0.001 || postAny() || (!gradeNeutral() && engine !== 'hyper' && engine !== 'deep')) && !(engine==='deep' && !PC_CLASS);
+  const want = (RIP.n > 0 || S.trails > 0.001 || postAny() || (!gradeNeutral() && engine !== 'hyper' && engine !== 'deep')) && !(engine==='deep' && !PC_CLASS);
   if (want && !PF.tried) postInit();
   const on = want && PF.ok;
   if (on === PF.on) return;
@@ -3565,7 +3981,7 @@ function postFrame(dt){
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); const V = PF.uS, G = S.grade, P = S.post, grade = engine !== 'hyper' && engine !== 'deep' && !gradeNeutral();
     gl.uniform1i(V.uTex, 0); gl.uniform2f(V.uRes, PF.W, PF.H); gl.uniform1f(V.uFlip, flip ? 1 : 0); gl.uniform1f(V.uTime, tSec); gl.uniform1f(V.uBeat, A.tBeat); gl.uniform1f(V.uGrade, grade ? 1 : 0);
     gl.uniform1f(V.uHue, (G.hue + gradeHue)*Math.PI/180); gl.uniform1f(V.uSat, G.sat); gl.uniform1f(V.uBright, G.bright); gl.uniform1f(V.uContrast, G.contrast); gl.uniform1f(V.uChroma, G.chroma*(1 + 1.6*A.tBeat)); gl.uniform1f(V.uVig, G.vig);
-    gl.uniform1f(V.uBloom, P.bloom); gl.uniform1f(V.uScan, P.scan); gl.uniform1f(V.uPix, P.pix); gl.uniform1f(V.uStrobe, P.strobe); gl.uniform1f(V.uVhs, P.vhs);
+    gl.uniform1f(V.uBloom, P.bloom); gl.uniform1f(V.uScan, P.scan); gl.uniform1f(V.uPix, P.pix); gl.uniform1f(V.uStrobe, P.strobe); gl.uniform1f(V.uVhs, P.vhs); gl.uniform1i(V.uRipN, RIP.n); if (RIP.n) gl.uniform4fv(V.uRip, RIP.buf);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   if (!trails){ showFrom(PF.src, true); PF.frame = 0; return; }
@@ -3590,7 +4006,7 @@ const TAU = Math.PI*2;
 let RGEN = 1;                                   // bumped by resize(); engines re-measure the stage when it changes
 const MODE_RT = {};                             // per engine: { down(x,y), move(x,y,dx,dy), up(), tap(x,y), dbl(x,y), wheel(d), pinch(f) }
 const PTR = { down:false, id:-1, x:0.5, y:0.5, dx:0, dy:0, ax:0, ay:0, moved:0, t0:0, tapT:0, tapX:0, tapY:0, pts:new Map(), pinchD:0, dragged:false, w:1, h:1 };
-function ptrXY(e){ const r = $('#stage').getBoundingClientRect(); return { x:(e.clientX - r.left)/Math.max(1, r.width), y:(e.clientY - r.top)/Math.max(1, r.height), w:r.width, h:r.height }; }
+function ptrXY(e){ const r = $('#stage').getBoundingClientRect(), h = r.height*(S && S.split && S.split.on ? S.split.at : 1); return { x:(e.clientX - r.left)/Math.max(1, r.width), y:(e.clientY - r.top)/Math.max(1, h), w:r.width, h }; }
 function ptrHook(name, a, b, c, d){ const h = MODE_RT[engine]; if (h && h[name]) try { h[name](a, b, c, d); } catch(e){ console.error(e); } }
 let showT = 0;
 function showBtnPing(){ if (WALL || !document.body.classList.contains('ui-hidden')) return; const b = $('#btnShow'); if (!b) return; b.classList.add('on'); clearTimeout(showT); showT = setTimeout(() => b.classList.remove('on'), 2600); }
@@ -3603,7 +4019,7 @@ function showBtnPing(){ if (WALL || !document.body.classList.contains('ui-hidden
     if (PTR.pts.size === 2){ const q = [...PTR.pts.values()]; PTR.pinchD = Math.hypot((q[0].x - q[1].x)*p.w, (q[0].y - q[1].y)*p.h); PTR.dragged = true; return; }
     if (PTR.pts.size > 1) return;
     PTR.down = true; PTR.id = e.pointerId; PTR.x = p.x; PTR.y = p.y; PTR.dx = PTR.dy = PTR.ax = PTR.ay = 0; PTR.moved = 0; PTR.t0 = performance.now(); PTR.dragged = false;
-    ptrHook('down', p.x, p.y);
+    ptrHook('down', p.x, p.y); RIP.acc = 0; ripAdd(p.x, p.y, 1);
   });
   st.addEventListener('pointermove', e => {
     if (WALL) return;
@@ -3616,7 +4032,7 @@ function showBtnPing(){ if (WALL || !document.body.classList.contains('ui-hidden
     const dx = (p.x - q.x)*p.w, dy = (p.y - q.y)*p.h;
     PTR.moved += Math.abs(dx) + Math.abs(dy); if (PTR.moved > 9) PTR.dragged = true;
     PTR.x = p.x; PTR.y = p.y; PTR.dx = dx; PTR.dy = dy; PTR.ax += dx; PTR.ay += dy;
-    ptrHook('move', p.x, p.y, dx, dy);
+    ptrHook('move', p.x, p.y, dx, dy); ripDrag(p.x, p.y, dx, dy);
   });
   const up = e => {
     if (!PTR.pts.has(e.pointerId)) return;
@@ -6076,6 +6492,563 @@ const MODE_RENDER = { swarm:renderSwarm, ink:renderInk, mandala:renderMandala, l
 const MODE_WHY = { ink:() => 'Ink ' + (INK.reason || 'is not supported here'), swarm:() => 'Swarm needs WebGL2', laser:() => 'Laser show needs WebGL2', mandala:() => 'Mandala could not start', deep:() => '3D Worlds needs a PC', weave:() => 'Sound Weaver could not start', box: () => 'Music Box could not start', rd:() => 'Reaction-diffusion ' + (RD.reason || 'is not supported here'), life:() => 'Life could not start', art:() => 'Artwork ring could not start',
   tonnetz: () => 'Harmony Lattice could not start', terrain: () => 'Sound Terrain could not start', attract: () => 'Attractor could not start',
   cymatic: () => 'Cymatics ' + (CY.reason || 'is not supported here'), memory: () => 'Song Memory could not start' };
+/* ================= 1.7 visualizers: shared helpers ================= */
+// Canvas backing size: device pixels times a per-engine scale, smaller on Fast quality.
+function sdSize(E, k){
+  const r = stageRect(), d = Math.min(window.devicePixelRatio || 1, 2)*(k || 1)*(S.perf === 0 ? 0.6 : 1);
+  const W = Math.max(16, Math.round(r.w*d)), H = Math.max(16, Math.round(r.h*d));
+  if (W !== E.W || H !== E.H){ E.cv.width = W; E.cv.height = H; E.W = W; E.H = H; return true; }
+  return false;
+}
+// The picture the photo visualizers use: your background photo if there is one, else the image you loaded.
+function sdPhoto(){ return BG.ok ? BG.img : IMG.el; }
+function sdPhotoKey(){ return BG.ok ? 'b' + BG.ver : 'i' + IMG.ver; }
+function sdPalCss(pal, t, a){ const c = palRGB(pal, t); return 'rgba(' + (c[0]*255|0) + ',' + (c[1]*255|0) + ',' + (c[2]*255|0) + ',' + (a == null ? 1 : a) + ')'; }
+const SD_HDR = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform vec2 uRes; uniform float uTime, uBass, uMid, uTreb, uLevel, uBeat; uniform sampler2D uSpec;
+uniform vec3 uPa, uPb, uPc, uPd;
+vec3 pal(float t){ return clamp(uPa + uPb*cos(6.28318531*(uPc*t + uPd)), 0.0, 1.0); }
+float spec(float x){ return texture(uSpec, vec2(clamp(x, 0.0, 1.0), 0.5)).r; }
+float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); }
+float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f);
+  return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ s += a*vnoise(p); p = p*2.03 + vec2(17.1, 9.3); a *= 0.5; } return s; }
+`;
+// Shader visualizers: one full-screen fragment shader each, fed the spectrum as a 64×1 texture plus the bands.
+const SX = {};
+function sxMake(id, body, scale){ SX[id] = { id, fs:SD_HDR + body, scale:scale || 0.75, tried:false, ok:false, gl:null, cv:$('#' + id), P:null, W:0, H:0, spec:null, img:null, imgKey:'', imgAsp:1, sb:new Uint8Array(64), t:0, hue:0, pb:0, reason:'' }; return SX[id]; }
+function sxTex(gl){ const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
+function sxInit(id){
+  const E = SX[id]; if (E.tried) return E.ok; E.tried = true;
+  const gl = E.cv.getContext('webgl2', { antialias:false, depth:false, stencil:false, alpha:false, premultipliedAlpha:false });
+  if (!gl){ E.reason = 'needs WebGL2'; return false; }
+  try { E.P = glProg(gl, GLQ, E.fs); } catch(e){ console.error(id, e); E.reason = 'could not start its shader'; return false; }
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  E.spec = sxTex(gl); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 64, 1, 0, gl.RED, gl.UNSIGNED_BYTE, E.sb);
+  E.gl = gl; E.ok = true; return true;
+}
+// Upload the photo when it changes (flipped, so uv (0,0) is the bottom-left of the picture).
+function sxPhoto(E){
+  const key = sdPhotoKey(); if (E.img && key === E.imgKey) return;
+  const gl = E.gl, src = sdPhoto(); if (!src || !src.width) return;
+  if (!E.img) E.img = sxTex(gl);
+  gl.bindTexture(gl.TEXTURE_2D, E.img); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); } catch(e){ console.warn(e); }
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  E.imgKey = key; E.imgAsp = src.width/Math.max(1, src.height);
+}
+function sxRender(id, dt, F, setU){
+  const E = SX[id]; if (!E.ok) return; sdSize(E, E.scale);
+  const gl = E.gl, P = E.P, u = P.u, sec = dt/60; E.t += sec*(0.35 + 0.65*Math.min(S.motion, 1.5));
+  for (let i=0;i<64;i++){ const v = specAt((i + 0.5)/64); E.sb[i] = v > 0 ? (v < 1 ? v*255 : 255) : 0; }
+  gl.bindTexture(gl.TEXTURE_2D, E.spec); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 64, 1, gl.RED, gl.UNSIGNED_BYTE, E.sb);
+  gl.useProgram(P.p);
+  const f1 = (n, v) => { if (u[n]) gl.uniform1f(u[n], v); };
+  if (u.uRes) gl.uniform2f(u.uRes, E.W, E.H);
+  f1('uTime', E.t); f1('uBass', A.bass); f1('uMid', A.mid); f1('uTreb', A.treb); f1('uLevel', A.level); f1('uBeat', A.beat);
+  const L = F.look;
+  if (L && u.uPa){ E.hue = (E.hue + (L.hueSpeed || 0)/360*sec) % 1; const pal = HY_PALS[L.pal] || HY_PALS.nebula, ph = E.hue;
+    gl.uniform3fv(u.uPa, pal[0]); gl.uniform3fv(u.uPb, pal[1]); gl.uniform3fv(u.uPc, pal[2]); gl.uniform3f(u.uPd, pal[3][0] + ph, pal[3][1] + ph, pal[3][2] + ph); }
+  if (u.uSpec) glBindTex(gl, 0, E.spec, u.uSpec);
+  if (u.uImg){ sxPhoto(E); if (E.img) glBindTex(gl, 1, E.img, u.uImg); if (u.uImgAsp) gl.uniform1f(u.uImgAsp, E.imgAsp); }
+  setU(gl, u, E, f1, sec);
+  glDraw(gl, P, null, E.W, E.H);
+}
+
+/* ================= Julia fractal drift: a Julia set whose constant wanders with the music ================= */
+sxMake('julia', `
+uniform vec2 uC, uCenter; uniform float uZoom, uRot, uIter, uGlow, uShape, uBands, uSoft;
+void main(){
+  vec2 p = (gl_FragCoord.xy - 0.5*uRes)/uRes.y; float cs = cos(uRot), sn = sin(uRot); p = mat2(cs, sn, -sn, cs)*p;
+  vec2 z, c;
+  if (uShape < 0.5){ z = p*2.4/uZoom; c = uC; } else { z = vec2(0.0); c = uCenter + p*2.4/uZoom; }
+  float n = 0.0, m2 = 0.0, trap = 1e9;
+  for (int i = 0; i < 300; i++){
+    if (float(i) >= uIter) break;
+    if (uShape > 1.5) z.y = -z.y;
+    z = vec2(z.x*z.x - z.y*z.y, 2.0*z.x*z.y) + c;
+    m2 = dot(z, z); trap = min(trap, abs(length(z) - 0.6));
+    if (m2 > 256.0) break;
+    n += 1.0;
+  }
+  vec3 col;
+  if (n >= uIter){ col = pal(0.75 + 0.2*sin(uTime*0.2))*(0.05 + 0.5*uGlow*exp(-trap*5.0)); }
+  else {
+    float sm = n - log2(max(log2(m2), 1e-4)) + 4.0, t = sm/uIter;
+    float s = spec(fract(sm*0.02 + 0.05)), b = pow(clamp(t*uSoft*2.2, 0.0, 1.0), 0.55);
+    col = pal(sm*0.025 + uTime*0.02)*b*(0.8 + uBands*s*0.9 + uBeat*0.3);
+    col += pal(sm*0.025 + 0.35)*uGlow*0.4*exp(-trap*7.0)*b;
+  }
+  o = vec4(col, 1.0);
+}`, 0.6);
+const JU_SPOTS = [[-0.7453, 0.1127], [-0.16, 1.0405], [-0.7436, 0.1318], [0.2549, 0.0005], [-1.7685, 0.0013]];
+const JU = { a:0.6, zoom:1, rot:0, spot:0, kick:0, drag:null };
+function initJulia(){ return sxInit('julia'); }
+function renderJulia(now, dt){
+  const F = S.julia.fx, D = F.drift, L = F.look;
+  sxRender('julia', dt, F, (gl, u, E, f1, sec) => {
+    const hit = beatEdge(E); if (hit) JU.kick = Math.max(JU.kick, hit*D.beat);
+    JU.kick *= Math.pow(0.9, dt);
+    JU.a += sec*D.speed*0.12*(0.3 + A.mid*1.4*D.mid) + JU.kick*0.004;
+    // c rides just outside the edge of the Mandelbrot set's main cardioid, where the Julia sets are richest
+    const k = 1.02 + 0.025*Math.sin(E.t*0.37) + A.bass*0.02*D.bass, ca = Math.cos(JU.a), sa = Math.sin(JU.a);
+    const shape = D.shape === 'mandel' ? 1 : D.shape === 'tricorn' ? 2 : 0;
+    let c = JU.drag || [k*(0.5*ca - 0.25*(ca*ca - sa*sa)), k*(0.5*sa - 0.5*sa*ca)];
+    const zb = 1 + A.bass*D.bass*0.22 + JU.kick*0.15;
+    if (shape){ JU.zoom = Math.exp((E.t*D.speed*0.08) % 9)*zb; const sp = JU_SPOTS[JU.spot % JU_SPOTS.length]; gl.uniform2f(u.uCenter, sp[0], sp[1]); if ((E.t*D.speed*0.08) % 9 < sec*D.speed*0.08) JU.spot++; }
+    else JU.zoom = D.zoom*zb;
+    JU.rot += sec*L.spin*0.15;
+    gl.uniform2f(u.uC, c[0], c[1]); f1('uZoom', JU.zoom); f1('uRot', JU.rot); f1('uShape', shape);
+    f1('uIter', Math.round(D.detail*(S.perf === 0 ? 0.6 : 1))); f1('uGlow', L.glow); f1('uBands', L.bands); f1('uSoft', L.soft);
+  });
+}
+
+/* ================= Synthwave grid: neon sun, spectrum mountains and an endless grid road ================= */
+sxMake('synth', `
+uniform float uHz, uSunR, uMount, uSpeed, uPump, uGlow, uStars, uScroll, uGridGlow;
+void main(){
+  vec2 uv = gl_FragCoord.xy/uRes; float asp = uRes.x/uRes.y; vec2 p = vec2((uv.x - 0.5)*asp, uv.y);
+  float hz = uHz; vec3 col;
+  vec3 sunHi = pal(0.08), sunLo = pal(0.38), gridC = pal(0.62), mtnC = pal(0.82);
+  if (p.y >= hz){
+    float sy = (p.y - hz)/max(1.0 - hz, 0.01);
+    col = mix(pal(0.85)*0.32, vec3(0.01, 0.0, 0.03), pow(sy, 0.6));
+    vec2 st = floor(gl_FragCoord.xy/5.0), sf = fract(gl_FragCoord.xy/5.0) - 0.5; float tw = h21(st);
+    col += vec3(1.0)*step(0.993 - uStars*0.006, tw)*(1.0 - smoothstep(0.08, 0.3, length(sf)))*(0.5 + 0.5*sin(uTime*3.0 + tw*40.0))*sy;
+    vec2 sc = vec2(0.0, hz + uSunR*0.85); float r = uSunR*(1.0 + uBass*0.07*uPump), d = length(p - sc);
+    float k = (p.y - sc.y)/r;
+    float band = k >= 0.0 ? 1.0 : step(0.12 + 0.62*(-k), fract(k*8.0 - uTime*0.3));
+    if (d < r) col = mix(col, mix(sunLo, sunHi, clamp(k*0.5 + 0.5, 0.0, 1.0))*(1.1 + uBeat*0.3*uPump), band);
+    col += mix(sunLo, sunHi, 0.5)*uGlow*0.45*exp(-max(d - r, 0.0)*7.0);
+    float ux = abs(p.x)/(0.5*asp);
+    float s = spec(0.03 + ux*0.8), ridge = 0.5 + 0.5*sin(p.x*13.0 + 1.7)*sin(p.x*5.3);
+    float mh = hz + (0.015 + (s*uMount*0.3 + ridge*0.05)*(0.25 + 0.75*ux));
+    if (p.y < mh){ col = mix(vec3(0.015, 0.0, 0.035), mtnC*0.35, smoothstep(mh - 0.05, mh, p.y)); col += mtnC*0.9*smoothstep(mh - 0.004, mh, p.y); }
+  } else {
+    float dy = max(hz - p.y, 1e-4), z = 0.35/dy, x = p.x*z;
+    float gz = z*0.6 + uScroll, gx = x*0.6;
+    float lz = 1.0 - smoothstep(0.0, fwidth(gz)*1.3, min(fract(gz), 1.0 - fract(gz)));
+    float lx = 1.0 - smoothstep(0.0, fwidth(gx)*1.3, min(fract(gx), 1.0 - fract(gx)));
+    float fade = exp(-z*0.035), pulse = 0.65 + uBass*0.9*uPump + uBeat*0.6*uPump;
+    col = vec3(0.02, 0.0, 0.05)*(1.0 + dy) + gridC*max(lz, lx)*pulse*fade*uGridGlow;
+    col += mix(sunLo, sunHi, 0.5)*0.25*exp(-abs(p.x)*4.0)*exp(-dy*9.0)*uGlow;
+  }
+  o = vec4(col, 1.0);
+}`, 0.7);
+const SY = { scroll:0 };
+function initSynth(){ return sxInit('synth'); }
+function renderSynth(now, dt){
+  const F = S.synth.fx, R = F.road, L = F.look;
+  sxRender('synth', dt, F, (gl, u, E, f1, sec) => {
+    SY.scroll += sec*R.speed*(0.6 + A.level*1.2*R.pump);
+    f1('uScroll', SY.scroll); f1('uHz', R.horizon); f1('uSunR', L.sun); f1('uMount', R.mount); f1('uPump', R.pump);
+    f1('uGlow', L.glow); f1('uStars', L.stars); f1('uGridGlow', L.grid);
+  });
+}
+
+/* ================= Lava lamp: soft blobs that merge, split and bubble on the beat ================= */
+sxMake('lava', `
+uniform vec3 uB[12]; uniform float uN, uGloss, uGlass, uSoft;
+void main(){
+  vec2 p = (gl_FragCoord.xy - 0.5*uRes)/uRes.y;
+  float f = 0.0, wy = 0.0;
+  for (int i = 0; i < 12; i++){ if (float(i) >= uN) break; vec2 d = p - uB[i].xy; float w = uB[i].z*uB[i].z/(dot(d, d) + 1e-4); f += w; wy += w*uB[i].y; }
+  float edge = smoothstep(1.0 - uSoft, 1.0 + uSoft, f), ty = wy/max(f, 1e-4);
+  vec3 glass = mix(pal(0.72)*0.05, pal(0.95)*0.12, vUv.y)*uGlass + pal(0.3)*0.28*smoothstep(0.25, 1.0, f)*(0.5 + uLevel);
+  vec3 wax = pal(0.12 + ty*0.18)*(0.7 + 0.5*smoothstep(1.0, 3.0, f) + uBeat*0.2)*(0.75 + 0.25*smoothstep(1.0, 1.35, f));
+  float hl = pow(clamp(1.0 - abs(f - 1.6)*0.9, 0.0, 1.0), 6.0)*uGloss;
+  vec3 col = mix(glass, wax, edge) + vec3(1.0)*hl*0.35*edge;
+  col *= 0.85 + 0.25*(1.0 - smoothstep(0.0, 0.75, abs(p.x)/(0.5*uRes.x/uRes.y)));
+  o = vec4(col, 1.0);
+}`, 0.5);
+const LV = { b:[], arr:new Float32Array(36) };
+function initLava(){ if (!LV.b.length) for (let i=0;i<12;i++) LV.b.push({ ph:Math.random()*TAU, sp:0.15 + Math.random()*0.25, px:Math.random()*TAU, sx:0.1 + Math.random()*0.2, r:0.7 + Math.random()*0.6, pop:0, band:i % 3 }); return sxInit('lava'); }
+function renderLava(now, dt){
+  const F = S.lava.fx, W = F.wax, L = F.look;
+  sxRender('lava', dt, F, (gl, u, E, f1, sec) => {
+    const asp = E.W/Math.max(1, E.H), n = clamp(W.blobs|0, 3, 12), hit = beatEdge(E), lv = [A.bass, A.mid, A.treb];
+    if (hit) LV.b[(Math.random()*n)|0].pop = 1;
+    for (let i=0;i<n;i++){ const q = LV.b[i]; q.ph += sec*q.sp*W.speed; q.px += sec*q.sx*W.speed; q.pop *= Math.pow(0.92, dt);
+      const x = Math.sin(q.px)*0.38*asp*0.8, y = Math.sin(q.ph)*0.42 + 0.06*Math.sin(q.ph*2.3);
+      const r = W.size*0.085*q.r*(1 + lv[q.band]*W.pulse*0.45 + q.pop*W.bubble*0.5);
+      LV.arr[i*3] = x; LV.arr[i*3 + 1] = y; LV.arr[i*3 + 2] = r; }
+    gl.uniform3fv(u.uB, LV.arr); f1('uN', n); f1('uGloss', L.gloss); f1('uGlass', L.glass); f1('uSoft', L.soft);
+  });
+}
+MODE_RT.lava = { tap(){ const q = LV.b[(Math.random()*clamp(S.lava.fx.wax.blobs|0, 3, 12))|0]; if (q) q.pop = 1.5; } };
+
+/* ================= Aurora: crimson sky glow, a green band on the horizon, drifting clouds and mountains ================= */
+sxMake('aurora', `
+uniform vec3 uLow, uHigh; uniform float uHz, uRays, uCurtain, uRed, uClouds, uStars, uDrift, uMtn, uShim;
+void main(){
+  vec2 uv = gl_FragCoord.xy/uRes; float asp = uRes.x/uRes.y; vec2 p = vec2(uv.x*asp, uv.y);
+  float t = uTime*uDrift;
+  vec3 col = mix(vec3(0.004, 0.006, 0.02), vec3(0.01, 0.012, 0.035), uv.y);
+  vec2 st = floor(gl_FragCoord.xy/4.0), sf = fract(gl_FragCoord.xy/4.0) - 0.5; float tw = h21(st);
+  col += vec3(0.9, 0.92, 1.0)*step(0.996 - uStars*0.006, tw)*(1.0 - smoothstep(0.06, 0.32, length(sf)))*(0.4 + 0.4*sin(uTime*2.0 + tw*50.0));
+  // high red glow: soft rolling clouds of light across the upper sky
+  float red = fbm(vec2(p.x*1.6 + t*0.05, p.y*2.2 - t*0.03)); red = smoothstep(0.3, 0.75, red)*smoothstep(uHz, 0.9, uv.y + 0.2);
+  col += uHigh*red*uRed*(0.7 + uBass*1.1 + uBeat*0.3);
+  // green curtain sitting on the horizon, rippled by the mids, with flickering vertical rays
+  float wob = fbm(vec2(p.x*1.2 + t*0.12, t*0.05))*0.12 + sin(p.x*6.0 + t*0.8)*0.02*(0.5 + uMid*2.0*uCurtain);
+  float base = uHz + 0.05 + wob, above = uv.y - base;
+  float curtain = exp(-max(above, 0.0)*(9.0 - 4.0*uMid))*smoothstep(-0.03, 0.01, above);
+  float ray = 1.0 - uRays*0.6 + uRays*0.6*vnoise(vec2(p.x*26.0 + t*0.6, t*0.9 + uv.y*0.6));
+  ray *= 0.8 + 0.2*vnoise(vec2(p.x*70.0, uTime*uShim*3.0*(0.5 + uTreb*2.0)));
+  float s = spec(fract(uv.x*0.85 + 0.05));
+  col += uLow*curtain*ray*(0.45 + 1.4*s*uCurtain + uBeat*0.3);
+  col += mix(uLow, uHigh, 0.5)*0.08*(1.0 - smoothstep(base, base + 0.4, uv.y))*smoothstep(base - 0.02, base + 0.02, uv.y);
+  // drifting dark clouds in front
+  float cl = fbm(vec2(p.x*2.4 - t*0.08, p.y*4.0 + t*0.02) + 3.7);
+  float cm = smoothstep(0.48, 0.72, cl)*uClouds*smoothstep(uHz - 0.05, uHz + 0.25, uv.y);
+  col = mix(col, col*0.18 + uHigh*0.04*red, cm);
+  // mountain silhouette
+  float ridge = uHz - 0.02 + (fbm(vec2(p.x*1.3, 2.0))*0.16 + fbm(vec2(p.x*5.0, 7.0))*0.04 - 0.06)*uMtn;
+  if (uv.y < ridge) col = vec3(0.004, 0.005, 0.01) + uLow*0.015*smoothstep(ridge - 0.05, ridge, uv.y);
+  o = vec4(col, 1.0);
+}`, 0.6);
+const AU_COLORS = { photo:[[0.35, 1.0, 0.25], [1.0, 0.08, 0.22]], green:[[0.25, 1.0, 0.55], [0.35, 0.5, 1.0]], violet:[[0.2, 0.9, 0.9], [0.75, 0.2, 1.0]] };
+function initAurora(){ return sxInit('aurora'); }
+function renderAurora(now, dt){
+  const F = S.aurora.fx, K = F.sky, L = F.look;
+  sxRender('aurora', dt, F, (gl, u, E, f1) => {
+    let lo, hi; const c = AU_COLORS[L.colors];
+    if (c){ lo = c[0]; hi = c[1]; } else { lo = palRGB(L.pal, E.hue + 0.1); hi = palRGB(L.pal, E.hue + 0.6); }
+    gl.uniform3fv(u.uLow, lo); gl.uniform3fv(u.uHigh, hi);
+    f1('uHz', K.horizon); f1('uRays', K.rays); f1('uCurtain', K.curtain); f1('uRed', K.red); f1('uClouds', K.clouds); f1('uDrift', K.drift);
+    f1('uStars', L.stars); f1('uMtn', L.mountains ? 1 : 0); f1('uShim', K.shimmer);
+  });
+}
+
+/* ================= Photo warp: your photo bends, ripples and glitches to the beat ================= */
+sxMake('warp', `
+uniform sampler2D uImg; uniform float uImgAsp, uRipple, uLiquid, uZoom, uKal, uRgb, uSlice, uSeed, uRot, uMirror, uSpin, uTint;
+vec2 cover(vec2 q){ float a = uRes.x/uRes.y; vec2 s = a > uImgAsp ? vec2(1.0, uImgAsp/a) : vec2(a/uImgAsp, 1.0); return (q - 0.5)*s + 0.5; }
+vec3 img(vec2 q){ q = abs(mod(q + 1.0, 2.0) - 1.0); return texture(uImg, q).rgb; }
+void main(){
+  vec2 q = vUv - 0.5; float a = uRes.x/uRes.y; q.x *= a;
+  float cs = cos(uRot), sn = sin(uRot); q = mat2(cs, sn, -sn, cs)*q;
+  if (uKal > 1.5){ float r = length(q), th = atan(q.y, q.x), seg = 6.28318531/uKal; th = mod(th, seg); th = abs(th - seg*0.5); q = vec2(cos(th), sin(th))*r; }
+  if (uMirror > 0.5) q.x = abs(q.x);
+  q /= 1.0 + uZoom*(uBass*0.25 + uBeat*0.12);
+  float r = length(q);
+  q += normalize(q + 1e-5)*sin(r*28.0 - uTime*4.0)*0.012*uRipple*(0.3 + uBass*1.5);
+  q += (vec2(fbm(q*3.0 + uTime*0.15), fbm(q*3.0 - uTime*0.13 + 5.0)) - 0.5)*0.12*uLiquid*(0.4 + uMid*1.4);
+  float ang = uSpin*uTime*0.1 + uSpin*uBass*0.2; q = mat2(cos(ang), sin(ang), -sin(ang), cos(ang))*q;
+  q.x /= a; vec2 c = cover(q + 0.5);
+  float band = floor(vUv.y*24.0), sl = step(0.82, h21(vec2(band, uSeed)))*uSlice*(0.02 + uBeat*0.08);
+  c.x += sl*(h21(vec2(band + 3.0, uSeed)) - 0.5)*2.0;
+  float sh = uRgb*(0.002 + uTreb*0.012 + uBeat*0.008);
+  vec3 col = vec3(img(c + vec2(sh, 0.0)).r, img(c).g, img(c - vec2(sh, 0.0)).b);
+  col *= 0.85 + uLevel*0.35 + uBeat*0.15;
+  col = mix(col, col*pal(0.2 + vUv.y*0.4)*1.6, uTint);
+  o = vec4(col, 1.0);
+}`, 0.8);
+const WP = { rot:0, seed:0, burst:0 };
+function initWarp(){ return sxInit('warp'); }
+function renderWarp(now, dt){
+  const F = S.warp.fx, M = F.motion, L = F.look;
+  sxRender('warp', dt, F, (gl, u, E, f1, sec) => {
+    const hit = beatEdge(E); if (hit || WP.burst > 0 || bandHit(1) > 0.05) WP.seed = Math.random()*100; WP.burst = Math.max(0, WP.burst - sec);
+    WP.rot += sec*M.spin*0.1;
+    f1('uRipple', M.ripple); f1('uLiquid', M.liquid); f1('uZoom', M.zoom); f1('uKal', M.kaleido|0); f1('uRgb', M.rgb + (WP.burst > 0 ? 2 : 0)); f1('uSlice', M.slice + (WP.burst > 0 ? 1 : 0));
+    f1('uSeed', WP.seed); f1('uRot', WP.rot); f1('uMirror', M.mirror ? 1 : 0); f1('uSpin', 0); f1('uTint', L.tint);
+  });
+}
+MODE_RT.warp = { tap(){ WP.burst = 0.6; }, dbl(){ $('#bgIn').click(); } };
+
+/* ================= Water ripples: a dark pool, every beat drops a ripple that bounces off the edges ================= */
+const RP_STEP = `#version 300 es
+precision highp float;
+in vec2 vUv; uniform sampler2D uTex; uniform vec2 uTexel; uniform float uDamp; uniform vec4 uDrop[8]; uniform int uN; out vec4 o;
+void main(){
+  vec2 c = texture(uTex, vUv).rg;
+  float n = texture(uTex, vUv + vec2(uTexel.x, 0.0)).r + texture(uTex, vUv - vec2(uTexel.x, 0.0)).r + texture(uTex, vUv + vec2(0.0, uTexel.y)).r + texture(uTex, vUv - vec2(0.0, uTexel.y)).r;
+  float h = (n*0.5 - c.g)*uDamp;
+  for (int i = 0; i < 8; i++){ if (i >= uN) break; vec2 d = (vUv - uDrop[i].xy)/uTexel; float r = uDrop[i].z; float q = dot(d, d)/(r*r); if (q < 1.0) h += uDrop[i].w*(1.0 - q)*(1.0 - q); }
+  o = vec4(h, c.r, 0.0, 1.0);
+}`;
+const RP_SHOW = SD_HDR + `
+uniform sampler2D uTex, uImg; uniform vec2 uTexel; uniform float uImgAsp, uHasImg, uRefr, uSpecular, uDepth, uPhotoAmt;
+void main(){
+  float hx = texture(uTex, vUv + vec2(uTexel.x, 0.0)).r - texture(uTex, vUv - vec2(uTexel.x, 0.0)).r;
+  float hy = texture(uTex, vUv + vec2(0.0, uTexel.y)).r - texture(uTex, vUv - vec2(0.0, uTexel.y)).r;
+  vec3 n = normalize(vec3(-hx*uRefr*3.0, -hy*uRefr*3.0, 1.0));
+  vec2 q = vUv + n.xy*0.05*uRefr;
+  float a = uRes.x/uRes.y; vec2 s = a > uImgAsp ? vec2(1.0, uImgAsp/a) : vec2(a/uImgAsp, 1.0); vec2 c = (q - 0.5)*s + 0.5;
+  vec3 floorC = mix(pal(0.6)*0.16, pal(0.75)*0.38, vUv.y)*(0.55 + 0.6*fbm(q*5.0 + uTime*0.05));
+  float caust = pow(clamp(1.0 - length(n.xy)*6.0, 0.0, 1.0), 3.0);
+  floorC += pal(0.5)*0.1*(1.0 - caust);
+  if (uHasImg > 0.5) floorC = mix(floorC, texture(uImg, clamp(c, 0.0, 1.0)).rgb*0.8, uPhotoAmt);
+  vec3 L = normalize(vec3(-0.4, 0.5, 0.75)); float sp = pow(max(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0), 60.0);
+  vec3 col = floorC*uDepth + pal(0.15 + vUv.x*0.3)*sp*uSpecular*(0.8 + uLevel) + pal(0.4)*length(n.xy)*2.0*uSpecular*0.6;
+  o = vec4(col, 1.0);
+}`;
+const RP = { tried:false, ok:false, gl:null, cv:$('#ripple'), P:{}, pair:null, W:0, H:0, cw:0, ch:0, drops:[], pb:0, hue:0, t:0, img:null, imgKey:'', imgAsp:1, spec:null, sb:new Uint8Array(64), reason:'' };
+function initRipple(){
+  if (RP.tried) return RP.ok; RP.tried = true;
+  const gl = RP.cv.getContext('webgl2', { antialias:false, depth:false, stencil:false, alpha:false, premultipliedAlpha:false });
+  if (!gl){ RP.reason = 'needs WebGL2'; return false; }
+  if (!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))){ RP.reason = 'needs floating-point render targets'; return false; }
+  try { RP.P.step = glProg(gl, GLQ, RP_STEP); RP.P.show = glProg(gl, GLQ, RP_SHOW); } catch(e){ console.error(e); RP.reason = 'could not start its shader'; return false; }
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); RP.spec = sxTex(gl); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 64, 1, 0, gl.RED, gl.UNSIGNED_BYTE, RP.sb);
+  RP.gl = gl; RP.ok = true; rpSize(); return true;
+}
+function rpSize(){
+  const gl = RP.gl, r = stageRect(), d = Math.min(window.devicePixelRatio || 1, 1.5)*(S.perf === 0 ? 0.6 : 1), cw = Math.max(16, Math.round(r.w*d)), ch = Math.max(16, Math.round(r.h*d));
+  if (cw !== RP.cw || ch !== RP.ch){ RP.cv.width = cw; RP.cv.height = ch; RP.cw = cw; RP.ch = ch; }
+  const base = S.perf === 0 ? 180 : 300, asp = cw/ch, W = asp >= 1 ? Math.round(base*asp) : base, H = asp >= 1 ? base : Math.round(base/asp);
+  if (RP.pair && W === RP.W && H === RP.H) return;
+  if (RP.pair) RP.pair.free();
+  RP.pair = glPair(gl, W, H, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.LINEAR); RP.W = W; RP.H = H;
+}
+function rpDrop(x, y, r, v){ if (RP.drops.length < 32) RP.drops.push([x, y, r, v]); }
+function renderRipple(now, dt){
+  if (!RP.ok) return; rpSize();
+  const gl = RP.gl, F = S.ripple.fx, W = F.water, L = F.look, sec = dt/60;
+  RP.t += sec; RP.hue = (RP.hue + L.hueSpeed/360*sec) % 1;
+  const hit = beatEdge(RP); if (hit && W.beat > 0) rpDrop(0.15 + Math.random()*0.7, 0.15 + Math.random()*0.7, 5 + 6*W.size, 0.9*W.beat*hit);
+  { const sn = bandHit(1), hh = bandHit(2); if (sn > 0.05 && W.beat > 0) rpDrop(Math.random(), Math.random(), 3 + 3*W.size, 0.5*W.beat*Math.min(1.5, sn)); if (hh > 0.05 && W.rain > 0) for (let i=0;i<Math.round(W.rain*2);i++) rpDrop(Math.random(), Math.random(), 1.6, 0.25*W.rain); }
+  if (W.rain > 0 && Math.random() < W.rain*0.15*dt) rpDrop(Math.random(), Math.random(), 1.4, 0.15*W.rain);
+  if (PTR.down && engine === 'ripple') rpDrop(PTR.x, 1 - PTR.y, 3 + 2*W.size, 0.35);
+  const P = RP.P.step, dd = new Float32Array(32); gl.useProgram(P.p); gl.uniform2f(P.u.uTexel, 1/RP.W, 1/RP.H); gl.uniform1f(P.u.uDamp, 0.985 + W.calm*0.013);
+  const steps = S.perf === 0 ? 1 : 2;
+  for (let s=0;s<steps;s++){
+    const n = Math.min(8, RP.drops.length); for (let i=0;i<n;i++){ const q = RP.drops.shift(); dd[i*4] = q[0]; dd[i*4+1] = q[1]; dd[i*4+2] = q[2]; dd[i*4+3] = q[3]; }
+    gl.uniform1i(P.u.uN, n); gl.uniform4fv(P.u.uDrop, dd);
+    glBindTex(gl, 0, RP.pair.r.tex, P.u.uTex); glDraw(gl, P, RP.pair.w, RP.W, RP.H); RP.pair.swap();
+  }
+  for (let i=0;i<64;i++){ const v = specAt((i + 0.5)/64); RP.sb[i] = v > 0 ? (v < 1 ? v*255 : 255) : 0; }
+  gl.bindTexture(gl.TEXTURE_2D, RP.spec); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 64, 1, gl.RED, gl.UNSIGNED_BYTE, RP.sb);
+  const D = RP.P.show, u = D.u, pal = HY_PALS[L.pal] || HY_PALS.ice, ph = RP.hue; gl.useProgram(D.p);
+  if (L.photo > 0.01) sxPhoto(RP);
+  gl.uniform2f(u.uRes, RP.cw, RP.ch); gl.uniform2f(u.uTexel, 1/RP.W, 1/RP.H); if (u.uTime) gl.uniform1f(u.uTime, RP.t); if (u.uLevel) gl.uniform1f(u.uLevel, A.level);
+  gl.uniform1f(u.uRefr, W.refract); gl.uniform1f(u.uSpecular, L.shine); gl.uniform1f(u.uDepth, L.depth); if (u.uPhotoAmt) gl.uniform1f(u.uPhotoAmt, L.photo);
+  if (u.uHasImg) gl.uniform1f(u.uHasImg, RP.img && L.photo > 0.01 ? 1 : 0); if (u.uImgAsp) gl.uniform1f(u.uImgAsp, RP.imgAsp);
+  gl.uniform3fv(u.uPa, pal[0]); gl.uniform3fv(u.uPb, pal[1]); gl.uniform3fv(u.uPc, pal[2]); gl.uniform3f(u.uPd, pal[3][0] + ph, pal[3][1] + ph, pal[3][2] + ph);
+  if (u.uSpec) glBindTex(gl, 2, RP.spec, u.uSpec);
+  if (u.uImg && RP.img) glBindTex(gl, 1, RP.img, u.uImg);
+  glBindTex(gl, 0, RP.pair.r.tex, u.uTex); glDraw(gl, D, null, RP.cw, RP.ch);
+}
+MODE_RT.ripple = { tap(x, y){ rpDrop(x, 1 - y, 6 + 6*S.ripple.fx.water.size, 1.2); } };
+
+/* ================= Flow field: thousands of glowing particles riding a moving current ================= */
+const FL = { ok:false, cv:$('#flow'), ctx:null, W:0, H:0, n:0, x:null, y:null, age:null, t:0, hue:0, pb:0, kick:0 };
+function initFlow(){ if (FL.ok) return true; FL.ctx = FL.cv.getContext('2d'); FL.ok = !!FL.ctx; return FL.ok; }
+function flSeed(i){ FL.x[i] = Math.random()*FL.W; FL.y[i] = Math.random()*FL.H; FL.age[i] = Math.random()*200; }
+function renderFlow(now, dt){
+  if (!FL.ok) return;
+  const F = S.flow.fx, C = F.current, L = F.look, g = FL.ctx, sec = dt/60;
+  if (sdSize(FL, 1)){ g.fillStyle = '#07080c'; g.fillRect(0, 0, FL.W, FL.H); }
+  const want = Math.round(C.count*(S.perf === 0 ? 0.45 : 1));
+  if (want !== FL.n){ FL.n = want; FL.x = new Float32Array(want); FL.y = new Float32Array(want); FL.age = new Float32Array(want); for (let i=0;i<want;i++) flSeed(i); }
+  FL.t += sec*C.change*(0.4 + A.mid*0.8); FL.hue = (FL.hue + L.hueSpeed/360*sec) % 1;
+  const hit = beatEdge(FL); if (hit) FL.kick = Math.max(FL.kick, hit*C.push); FL.kick *= Math.pow(0.9, dt);
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(7,8,12,' + (1 - L.trail).toFixed(3) + ')'; g.fillRect(0, 0, FL.W, FL.H);
+  g.globalCompositeOperation = 'lighter';
+  const W = FL.W, H = FL.H, sc = C.scale*3/Math.max(W, H), t = FL.t, v0 = C.speed*Math.max(W, H)/900*(0.5 + A.level*1.5)*dt, cx = W/2, cy = H/2;
+  const twist = C.twist*Math.PI, B = 6, paths = [];
+  for (let b=0;b<B;b++) paths.push(new Path2D());
+  const pull = PTR.down && engine === 'flow';
+  for (let i=0;i<FL.n;i++){
+    let x = FL.x[i], y = FL.y[i];
+    const a = (Math.sin(x*sc + t*0.7) + Math.cos(y*sc*1.3 - t*0.5) + Math.sin((x + y)*sc*0.6 + t))*twist;
+    let vx = Math.cos(a)*v0, vy = Math.sin(a)*v0;
+    if (FL.kick > 0.01){ const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) + 1; vx += dx/d*FL.kick*v0*3; vy += dy/d*FL.kick*v0*3; }
+    if (pull){ const dx = PTR.x*W - x, dy = PTR.y*H - y, d = Math.hypot(dx, dy) + 20; vx += dx/d*v0*2.5; vy += dy/d*v0*2.5; }
+    const nx = x + vx, ny = y + vy; let b = ((L.colorBy === 'direction' ? (Math.atan2(vy, vx)/TAU + 0.5) : x/W)*B)|0; if (!(b >= 0 && b < B)) b = 0;
+    paths[b].moveTo(x, y); paths[b].lineTo(nx, ny);
+    FL.x[i] = nx; FL.y[i] = ny; FL.age[i] += dt;
+    if (nx < -5 || ny < -5 || nx > W + 5 || ny > H + 5 || FL.age[i] > 160 + 200*C.life) flSeed(i);
+  }
+  g.lineWidth = Math.max(1, L.width*Math.min(W, H)/700); g.lineCap = 'round';
+  for (let b=0;b<B;b++){ g.strokeStyle = sdPalCss(L.pal, FL.hue + b/B*0.8, (0.35 + 0.5*L.glow)*(0.7 + A.level*0.6)); g.stroke(paths[b]); }
+  const sp = bandHit(2) + A.treb*0.3; if (L.sparkle > 0 && sp > 0.1){ g.fillStyle = 'rgba(255,255,255,0.85)'; const k = Math.round(L.sparkle*sp*40); for (let j=0;j<k;j++){ const i = (Math.random()*FL.n)|0; g.fillRect(FL.x[i] - 1, FL.y[i] - 1, 2.5, 2.5); } }
+}
+MODE_RT.julia = { move(x, y){ JU.drag = [(x - 0.5)*1.7, (0.5 - y)*1.7]; }, up(){ if (JU.drag){ JU.a = Math.atan2(JU.drag[1], JU.drag[0]); JU.drag = null; } }, dbl(){ JU.a = Math.random()*TAU; JU.spot++; } };
+MODE_RT.flow = { dbl(){ if (FL.n) for (let i=0;i<FL.n;i++) flSeed(i); } };
+
+/* ================= Phosphor scope: an old oscilloscope drawing the waveform with afterglow ================= */
+const SC = { ok:false, cv:$('#scope'), ctx:null, W:0, H:0, rot:0, pts:new Float32Array(1024), grid:null, gridKey:'' };
+const SC_COLORS = { green:[60, 255, 130], amber:[255, 176, 60], blue:[110, 210, 255], white:[235, 240, 255] };
+function initScope(){ if (SC.ok) return true; SC.ctx = SC.cv.getContext('2d'); SC.ok = !!SC.ctx; return SC.ok; }
+function renderScope(now, dt){
+  if (!SC.ok) return;
+  const F = S.scope.fx, B = F.beam, L = F.look, g = SC.ctx, sec = dt/60;
+  if (sdSize(SC, 1)){ g.fillStyle = '#020403'; g.fillRect(0, 0, SC.W, SC.H); }
+  const W = SC.W, H = SC.H, m = Math.min(W, H), cx = W/2, cy = H/2, N = 512, lag = Math.max(1, Math.round(B.lag));
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(2,4,3,' + (1 - L.afterglow).toFixed(3) + ')'; g.fillRect(0, 0, W, H);
+  SC.rot += sec*B.spin*0.6;
+  const amp = m*0.42*B.size*(1 + A.beat*0.15*B.pump), cs = Math.cos(SC.rot), sn = Math.sin(SC.rot);
+  const pts = SC.pts; let k = 0;
+  for (let i=0;i<N;i++){
+    const u = i/N, w = waveAt(u), w2 = waveAt(((i + lag) % N)/N);
+    let x, y;
+    if (B.mode === 'xy'){ x = w; y = w2; }
+    else if (B.mode === 'circle'){ const th = u*TAU, r = 0.55 + w*0.35; x = Math.cos(th)*r; y = Math.sin(th)*r; }
+    else if (B.mode === 'flower'){ const th = u*TAU*B.petals, r = 0.3 + 0.35*Math.abs(Math.sin(th*0.5 + w*1.5)) + w*0.15; x = Math.cos(u*TAU)*r; y = Math.sin(u*TAU)*r; }
+    else { x = (u - 0.5)*2*W*0.47/amp; y = w*0.9; }
+    const rx = x*cs - y*sn, ry = x*sn + y*cs; pts[k++] = cx + rx*amp; pts[k++] = cy - ry*amp;
+  }
+  let rgb = SC_COLORS[L.color]; if (!rgb){ const c = palRGB(L.pal, now/1000*L.hueSpeed/360); rgb = [c[0]*255|0, c[1]*255|0, c[2]*255|0]; }
+  const col = a => 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a + ')';
+  if (L.grid > 0){ const key = W + 'x' + H + rgb.join(); if (SC.gridKey !== key){ SC.gridKey = key; const c = SC.grid || (SC.grid = el('canvas')); c.width = W; c.height = H; const q = c.getContext('2d'); q.strokeStyle = col(0.5); q.lineWidth = 1;
+      const step = m/8; for (let x = cx % step; x < W; x += step){ q.beginPath(); q.moveTo(x, 0); q.lineTo(x, H); q.stroke(); } for (let y = cy % step; y < H; y += step){ q.beginPath(); q.moveTo(0, y); q.lineTo(W, y); q.stroke(); } }
+    g.globalAlpha = L.grid*0.25; g.drawImage(SC.grid, 0, 0); g.globalAlpha = 1; }
+  g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round'; g.lineCap = 'round';
+  const path = new Path2D(); path.moveTo(pts[0], pts[1]); for (let i=2;i<k;i+=2) path.lineTo(pts[i], pts[i+1]); if (B.mode !== 'line') path.closePath();
+  const lw = Math.max(1, m/500)*B.width, glow = 0.5 + A.level*0.8 + A.beat*0.4;
+  g.strokeStyle = col((0.08*L.glow*glow).toFixed(3)); g.lineWidth = lw*7; g.stroke(path);
+  g.strokeStyle = col((0.25*glow).toFixed(3)); g.lineWidth = lw*3; g.stroke(path);
+  g.strokeStyle = 'rgba(255,255,255,' + (0.35 + 0.4*A.level).toFixed(3) + ')'; g.lineWidth = lw*0.8; g.stroke(path);
+}
+
+/* ================= Spectral Ribbon: rainbow ridgelines of the spectrum, receding into the distance ================= */
+const RB = { ok:false, cv:$('#ribbon'), ctx:null, W:0, H:0, K:0, N:96, hist:null, head:0, acc:0, hue:0, cur:new Float32Array(96) };
+function initRibbon(){ if (RB.ok) return true; RB.ctx = RB.cv.getContext('2d'); RB.ok = !!RB.ctx; return RB.ok; }
+function renderRibbon(now, dt){
+  if (!RB.ok) return;
+  const F = S.ribbon.fx, R = F.ribbon, L = F.look, g = RB.ctx, sec = dt/60, N = RB.N;
+  sdSize(RB, 1);
+  const K = clamp(R.lines|0, 8, 90); if (K !== RB.K){ RB.K = K; RB.hist = new Float32Array(K*N); RB.head = 0; }
+  for (let i=0;i<N;i++){ const v = specAt(0.02 + i/N*0.9); RB.cur[i] += (v - RB.cur[i])*0.5; }
+  RB.acc += sec*R.rate*(0.5 + A.level); RB.hue = (RB.hue + L.hueSpeed/360*sec) % 1;
+  if (RB.acc >= 1/30){ RB.acc = 0; RB.head = (RB.head + 1) % K; RB.hist.set(RB.cur, RB.head*N); }
+  const W = RB.W, H = RB.H; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round';
+  const grad = g.createLinearGradient(0, 0, W, 0); for (let s=0;s<=6;s++) grad.addColorStop(s/6, sdPalCss(L.pal, RB.hue + s/6*0.85, 1));
+  const baseY = H*R.base, amp = H*0.42*R.height, dx = W*R.depth*0.35, dy = -H*R.depth*0.3;
+  for (let j=K-1;j>=0;j--){
+    const row = (RB.head - j + K) % K, age = j/K, k = 1 - age*0.35*R.depth, off = row*N;
+    g.setTransform(k, 0, 0, k, W*(1 - k)*0.5 + dx*age, baseY*(1 - k) + dy*age);
+    g.globalAlpha = Math.pow(1 - age, 1.3)*L.bright*(j === 0 ? 1 : 0.75);
+    g.beginPath();
+    for (let i=0;i<N;i++){ const x = W*(0.02 + i/(N - 1)*0.96), y = baseY - RB.hist[off + i]*amp*(0.6 + 0.4*Math.sin(i/N*Math.PI)); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.strokeStyle = grad; g.lineWidth = Math.max(1, L.width*H/700)/k; g.stroke();
+    if (L.fill > 0.01){ g.lineTo(W*0.98, baseY); g.lineTo(W*0.02, baseY); g.closePath(); g.globalAlpha *= L.fill*0.12; g.fillStyle = grad; g.fill(); }
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+}
+
+/* ================= Neon Wave: a glowing spectrum wave on a mirrored, tiled floor, with a tunnel beside it ================= */
+const NW = { ok:false, cv:$('#neonwave'), ctx:null, W:0, H:0, top:null, tg:null, t:0, hue:0, tun:0, sm:new Float32Array(128) };
+function initNeonWave(){ if (NW.ok) return true; NW.ctx = NW.cv.getContext('2d'); NW.top = el('canvas'); NW.tg = NW.top.getContext('2d'); NW.ok = !!(NW.ctx && NW.tg); return NW.ok; }
+function renderNeonWave(now, dt){
+  if (!NW.ok) return;
+  const F = S.neonwave.fx, V = F.wave, L = F.look, g = NW.ctx, sec = dt/60;
+  sdSize(NW, 1);
+  const W = NW.W, H = NW.H, hz = Math.round(H*V.horizon); NW.t += sec; NW.hue = (NW.hue + L.hueSpeed/360*sec) % 1;
+  if (NW.top.width !== W || NW.top.height !== hz){ NW.top.width = W; NW.top.height = Math.max(1, hz); }
+  const t = NW.tg; t.globalCompositeOperation = 'source-over'; t.fillStyle = '#000'; t.fillRect(0, 0, W, hz);
+  t.globalCompositeOperation = 'lighter';
+  // tunnel of rings on the right
+  if (V.tunnel > 0.01){
+    const tx = W*0.8, ty = hz*0.62, R = Math.min(W*0.28, hz*0.9); NW.tun = (NW.tun + sec*(0.25 + A.level*0.8)*V.tunnel) % 1;
+    for (let i=0;i<14;i++){ const f = ((i + NW.tun)/14), r = R*f*f*1.2 + 4, s = specAt(i/14);
+      t.strokeStyle = sdPalCss(L.pal, NW.hue + 0.55 + f*0.3, (0.12 + s*0.6)*(1 - f*0.5)*V.tunnel); t.lineWidth = 1 + f*3;
+      t.beginPath(); t.ellipse(tx, ty, r*1.1, r*0.75, 0, 0, TAU); t.stroke(); }
+    t.strokeStyle = sdPalCss(L.pal, NW.hue + 0.6, 0.12*V.tunnel); t.lineWidth = 1;
+    for (let i=0;i<16;i++){ const a = i/16*TAU + NW.t*0.1; t.beginPath(); t.moveTo(tx, ty); t.lineTo(tx + Math.cos(a)*R*1.3, ty + Math.sin(a)*R*0.9); t.stroke(); }
+  }
+  // the wave: a comb of thin vertical lines with a bright crest
+  const N = 128, x0 = W*0.03, x1 = W*(V.tunnel > 0.01 ? 0.72 : 0.97), amp = hz*0.8*V.height;
+  for (let i=0;i<N;i++){ const v = specAt(0.02 + i/N*0.9); NW.sm[i] += (v - NW.sm[i])*0.45; }
+  const crest = new Path2D(), xs = i => x0 + (x1 - x0)*i/(N - 1), ys = i => hz - 2 - NW.sm[i]*amp*(0.45 + 0.55*Math.sin(Math.PI*i/(N - 1)));
+  for (let i=0;i<N;i++){ i ? crest.lineTo(xs(i), ys(i)) : crest.moveTo(xs(i), ys(i)); }
+  const bars = Math.round(N*V.density);
+  for (let b=0;b<bars;b++){ const i = Math.round(b/(bars - 1)*(N - 1)), x = xs(i), y = ys(i);
+    const gr = t.createLinearGradient(0, y, 0, hz); gr.addColorStop(0, sdPalCss(L.pal, NW.hue + i/N*0.7, 0.9)); gr.addColorStop(1, sdPalCss(L.pal, NW.hue + i/N*0.7, 0.05));
+    t.strokeStyle = gr; t.lineWidth = Math.max(1, (x1 - x0)/bars*0.35); t.beginPath(); t.moveTo(x, y); t.lineTo(x, hz); t.stroke(); }
+  for (let pass=0;pass<2;pass++){ t.strokeStyle = sdPalCss(L.pal, NW.hue + 0.15 + pass*0.2, pass ? 0.9 : 0.25*L.glow); t.lineWidth = pass ? 1.6 : 7; t.stroke(crest); }
+  // compose: sky, then the floor (tiles + a liquid mirror of the sky)
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.drawImage(NW.top, 0, 0);
+  const fh = H - hz;
+  if (L.tiles > 0.01){ g.globalCompositeOperation = 'lighter';
+    const cols = 14, rows = 7;
+    for (let r=0;r<rows;r++){ const z0 = r/rows, z1 = (r + 1)/rows, y0 = hz + fh*z0*z0, y1 = hz + fh*z1*z1, sx0 = 0.55 + z0*0.9, sx1 = 0.55 + z1*0.9;
+      for (let c=0;c<cols;c++){ const s = NW.sm[Math.round(c/cols*(N - 1))], a = (0.04 + s*0.35)*L.tiles*(0.4 + z0);
+        const u0 = (c/cols - 0.5), u1 = ((c + 1)/cols - 0.5), m = 0.012;
+        g.fillStyle = sdPalCss(L.pal, NW.hue + c/cols*0.7, a.toFixed(3));
+        g.beginPath(); g.moveTo(W/2 + (u0 + m)*W*sx0, y0 + 1); g.lineTo(W/2 + (u1 - m)*W*sx0, y0 + 1); g.lineTo(W/2 + (u1 - m)*W*sx1, y1 - 1); g.lineTo(W/2 + (u0 + m)*W*sx1, y1 - 1); g.closePath(); g.fill(); } } }
+  g.globalCompositeOperation = 'lighter';
+  const strip = 3, liq = L.liquid;
+  for (let y=0;y<fh;y+=strip){ const d = y/fh, sy = hz - 1 - y*hz/Math.max(fh, 1)*0.9, off = Math.sin(y*0.09 + NW.t*3)*liq*(4 + 22*d)*(0.6 + A.bass);
+    g.globalAlpha = L.mirror*(1 - d)*0.85; g.drawImage(NW.top, 0, Math.max(0, sy - strip), W, strip, off, hz + y, W, strip); }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  const hg = g.createLinearGradient(0, hz - 2, 0, hz + 3); hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(0.5, sdPalCss(L.pal, NW.hue + 0.3, 0.5)); hg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = hg; g.fillRect(0, hz - 2, W, 5);
+}
+
+/* ================= LED Stage: a club LED wall (ring + bar walls), sweeping beams and haze over your photo ================= */
+const LW = { ok:false, cv:$('#ledwall'), ctx:null, W:0, H:0, t:0, hue:0, beams:[], strobe:0, glow:null, gg:null, sm:new Float32Array(96), photoKey:'', photo:null };
+function initLedWall(){ if (LW.ok) return true; LW.ctx = LW.cv.getContext('2d'); LW.glow = el('canvas'); LW.gg = LW.glow.getContext('2d'); LW.ok = !!(LW.ctx && LW.gg); return LW.ok; }
+function lwBackdrop(g, W, H, L){
+  if (L.usePhoto && (BG.ok || IMG.user)){
+    const key = sdPhotoKey() + W + 'x' + H;
+    if (LW.photoKey !== key){ LW.photoKey = key; const s = sdPhoto(), c = LW.photo || (LW.photo = el('canvas')); c.width = W; c.height = H; const q = c.getContext('2d'), k = Math.max(W/s.width, H/s.height); q.drawImage(s, (W - s.width*k)/2, (H - s.height*k)/2, s.width*k, s.height*k); }
+    g.drawImage(LW.photo, 0, 0); g.fillStyle = 'rgba(0,0,0,' + L.dim.toFixed(2) + ')'; g.fillRect(0, 0, W, H);
+  } else {
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#05030a'); gr.addColorStop(0.6, '#0c0618'); gr.addColorStop(1, '#020104'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  }
+}
+function renderLedWall(now, dt){
+  if (!LW.ok) return;
+  const F = S.ledwall.fx, Wl = F.wall, L = F.look, g = LW.ctx, sec = dt/60;
+  sdSize(LW, 1);
+  const W = LW.W, H = LW.H; LW.t += sec; LW.hue = (LW.hue + L.hueSpeed/360*sec) % 1;
+  for (let i=0;i<96;i++){ const v = specAt(0.02 + i/96*0.9); LW.sm[i] += (v - LW.sm[i])*0.5; }
+  g.globalCompositeOperation = 'source-over'; lwBackdrop(g, W, H, L);
+  // the LED wall, drawn into a half-size glow buffer and onto the stage
+  const gw = Math.max(8, W >> 1), gh = Math.max(8, H >> 1); if (LW.glow.width !== gw || LW.glow.height !== gh){ LW.glow.width = gw; LW.glow.height = gh; }
+  const q = LW.gg; q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, gw, gh); q.setTransform(0.5, 0, 0, 0.5, 0, 0);
+  const cy = H*Wl.height, cx = W/2, R0 = Math.min(W, H)*0.12*Wl.ring, seg = Math.max(3, Math.min(W, H)/110);
+  // ring of radial bars
+  const NR = 72; q.lineCap = 'butt';
+  for (let i=0;i<NR;i++){ const a = i/NR*TAU - Math.PI/2, s = LW.sm[Math.round(Math.abs(((i/NR*2 + 1) % 2) - 1)*80)], len = R0*(0.15 + s*1.4*Wl.react);
+    q.strokeStyle = sdPalCss(L.pal, LW.hue + i/NR, 0.95); q.lineWidth = Math.max(2, R0*0.06);
+    q.beginPath(); q.moveTo(cx + Math.cos(a)*R0, cy + Math.sin(a)*R0); q.lineTo(cx + Math.cos(a)*(R0 + len), cy + Math.sin(a)*(R0 + len)); q.stroke(); }
+  // bar walls either side, mirrored about the wall's middle line
+  const NB = Math.round(26*Wl.bars), span = W*0.42*Wl.width, gap = R0*1.9, bw = Math.max(2, span/NB*0.55);
+  for (let side=-1;side<=1;side+=2) for (let i=0;i<NB;i++){
+    const f = i/NB, s = LW.sm[Math.round(f*90)], h = Math.max(seg, (0.08 + s*Wl.react)*H*0.32*(1 - f*0.35)), x = cx + side*(gap + f*span) - bw/2;
+    q.fillStyle = sdPalCss(L.pal, LW.hue + (side < 0 ? 0.5 - f*0.5 : 0.5 + f*0.5), 0.92); q.fillRect(x, cy - h, bw, h*2);
+  }
+  q.globalCompositeOperation = 'destination-out'; q.fillStyle = '#000';   // LED rows: cut thin dark lines across the whole wall
+  for (let y = (cy % seg); y < H; y += seg) q.fillRect(0, y + seg*0.68, W, seg*0.32);
+  q.globalCompositeOperation = 'source-over';
+  g.globalCompositeOperation = 'lighter';
+  if (L.glow > 0.01){ g.save(); g.filter = 'blur(' + Math.round(Math.min(W, H)/90) + 'px)'; g.globalAlpha = L.glow; g.drawImage(LW.glow, 0, 0, W, H); g.restore(); }
+  g.drawImage(LW.glow, 0, 0, W, H);
+  // beams from the truss, swinging with the music
+  const nb = Math.round(F.lights.beams); while (LW.beams.length < nb) LW.beams.push({ ph:Math.random()*TAU, sp:0.3 + Math.random()*0.6, hu:Math.random() });
+  const hit = beatEdge(LW); if (hit && F.lights.strobe > 0) LW.strobe = hit*F.lights.strobe; LW.strobe *= Math.pow(0.75, dt);
+  for (let i=0;i<nb;i++){ const b = LW.beams[i]; b.ph += sec*b.sp*F.lights.sweep*(0.4 + A.level*1.5);
+    const sx = W*(i + 0.5)/nb, ang = Math.PI/2 + Math.sin(b.ph)*0.6, len = H*1.3, half = 0.05 + 0.03*Math.sin(b.ph*1.7);
+    const ex = sx + Math.cos(ang)*len, ey = Math.sin(ang)*len, px = -Math.sin(ang), py = Math.cos(ang), wdt = len*half;
+    const gr = g.createLinearGradient(sx, 0, ex, ey), a = F.lights.intensity*(0.18 + A.beat*0.25 + A.level*0.2);
+    gr.addColorStop(0, sdPalCss(L.pal, LW.hue + b.hu, a.toFixed(3))); gr.addColorStop(1, sdPalCss(L.pal, LW.hue + b.hu, 0));
+    g.fillStyle = gr; g.beginPath(); g.moveTo(sx, -2); g.lineTo(ex + px*wdt, ey + py*wdt); g.lineTo(ex - px*wdt, ey - py*wdt); g.closePath(); g.fill(); }
+  if (F.lights.haze > 0.01){ const hg = g.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H)*0.6); hg.addColorStop(0, sdPalCss(L.pal, LW.hue + 0.3, 0.12*F.lights.haze*(0.5 + A.level))); hg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = hg; g.fillRect(0, 0, W, H); }
+  g.globalCompositeOperation = 'source-over';
+  if (L.crowd){ g.fillStyle = '#000'; const n = 48, bob = A.bass*H*0.012; g.beginPath(); g.moveTo(0, H);
+    for (let i=0;i<=n;i++){ const x = i/n*W, hh = H*(0.1 + 0.035*Math.sin(i*2.7) + 0.02*Math.sin(i*7.1)) + (i % 3 === 0 ? bob*Math.sin(LW.t*8 + i) : 0); g.lineTo(x, H - hh); g.arc(x, H - hh - H*0.018, H*0.022, Math.PI, 0); }
+    g.lineTo(W, H); g.closePath(); g.fill(); }
+  if (LW.strobe > 0.02){ g.fillStyle = 'rgba(255,255,255,' + (LW.strobe*0.35).toFixed(3) + ')'; g.fillRect(0, 0, W, H); }
+}
+MODE_RT.ledwall = { dbl(){ $('#bgIn').click(); } };
+
+/* ---------- registry for the 1.7 visualizers ---------- */
+Object.assign(MODE_INIT, { julia:initJulia, flow:initFlow, synth:initSynth, scope:initScope, lava:initLava, aurora:initAurora, ripple:initRipple, warp:initWarp, ledwall:initLedWall, neonwave:initNeonWave, ribbon:initRibbon });
+Object.assign(MODE_OK, { julia:() => SX.julia.ok, flow:() => FL.ok, synth:() => SX.synth.ok, scope:() => SC.ok, lava:() => SX.lava.ok, aurora:() => SX.aurora.ok, ripple:() => RP.ok, warp:() => SX.warp.ok, ledwall:() => LW.ok, neonwave:() => NW.ok, ribbon:() => RB.ok });
+Object.assign(MODE_RENDER, { julia:renderJulia, flow:renderFlow, synth:renderSynth, scope:renderScope, lava:renderLava, aurora:renderAurora, ripple:renderRipple, warp:renderWarp, ledwall:renderLedWall, neonwave:renderNeonWave, ribbon:renderRibbon });
+Object.assign(MODE_WHY, { julia:() => 'Julia fractal ' + (SX.julia.reason || 'is not supported here'), synth:() => 'Synthwave ' + (SX.synth.reason || 'is not supported here'), lava:() => 'Lava lamp ' + (SX.lava.reason || 'is not supported here'),
+  aurora:() => 'Aurora ' + (SX.aurora.reason || 'is not supported here'), ripple:() => 'Water ripples ' + (RP.reason || 'is not supported here'), warp:() => 'Photo warp ' + (SX.warp.reason || 'is not supported here'),
+  flow:() => 'Flow field could not start', scope:() => 'Phosphor scope could not start', ledwall:() => 'LED Stage could not start', neonwave:() => 'Neon Wave could not start', ribbon:() => 'Spectral Ribbon could not start' });
+['julia', 'flow', 'ripple', 'lava', 'warp'].forEach(k => INTERACTIVE.add(k));
 function engineAvail(k){
   if (k==='milk') return milkOK;
   if (k==='hyper') return HY.ok || !HY.tried;
@@ -6114,6 +7087,19 @@ const ENGINE_TIPS = {
   memory: 'Song Memory: every moment of the track compared with every moment before it. Repeats show as lines parallel to the diagonal, sections as blocks, and the curve underneath peaks where the music changes.',
   reactor: 'Reactor: a waveform ring with spectrum spokes, sparks and shockwaves over a zooming feedback trail.'
 };
+Object.assign(ENGINE_TIPS, {
+  julia: 'Julia fractal drift: a Julia set whose constant wanders around the edge of the Mandelbrot set with the music. Slow, deep and endless; drag to steer it.',
+  flow: 'Flow field: thousands of glowing particles riding an invisible current that the mids keep changing. The kick pushes them outward; hold on the picture to pull them in.',
+  synth: 'Synthwave: an 80s neon sun and an endless grid road. The mountains on the horizon are the spectrum, and the grid pumps with the bass.',
+  scope: 'Phosphor scope: an old oscilloscope tracing the waveform with afterglow. XY draws the sound against a delayed copy of itself, which turns tones into loops and knots.',
+  lava: 'Lava lamp: soft blobs of wax that merge and split. Each blob swells with its own band and beats make one bubble up. Tap to make one pop.',
+  aurora: 'Aurora: a crimson glow across the sky, a green curtain on the horizon with flickering rays, drifting clouds and a mountain ridge. The mids ripple the curtain.',
+  ripple: 'Water ripples: a dark pool. Every beat drops a ripple that spreads and bounces off the edges; the highs add rain. Tap to drop your own.',
+  warp: 'Photo warp: your background photo (or loaded image) bends, ripples and glitches to the beat. Tap for a glitch burst, double-tap to pick a new photo.',
+  ledwall: 'LED Stage: a club LED wall with a spectrum ring and bar walls, sweeping light beams and haze, over your own photo if you set one.',
+  neonwave: 'Neon Wave: a glowing spectrum wave standing on a tiled floor that mirrors it like liquid, with a tunnel of light beside it.',
+  ribbon: 'Spectral Ribbon: every moment of the spectrum drawn as a rainbow ridgeline, older ones stepping back into the distance.'
+});
 const FX_TIPS = {
   avs: {
     scope: 'Superscope: draws a curve from two small formulas (x = …, y = …) worked out along its length and fed by the waveform and spectrum. AVS’s most famous effect.',
@@ -6301,7 +7287,7 @@ function tipsInit(){
 }
 
 /* ================= stage sizing, engine switch ================= */
-function stageRect(){ const r = $('#stage').getBoundingClientRect(); return { w: Math.max(1, Math.round(r.width)), h: Math.max(1, Math.round(r.height)) }; }
+function stageRect(){ const r = $('#stage').getBoundingClientRect(), k = S && S.split && S.split.on ? S.split.at : 1; return { w: Math.max(1, Math.round(r.width)), h: Math.max(1, Math.round(r.height*k)) }; }
 function resize(){
   RGEN++;
   const r = stageRect();
@@ -6378,9 +7364,9 @@ function frame(now, external){
   else if (engine==='classic') renderClassic(now, dt);
   else if (MODE_RENDER[engine]) MODE_RENDER[engine](now, dt);
   else renderReactor(now, dt);
-  postFrame(dt);
+  ripTick(dt); postFrame(dt);
   if (LOOKS.want) LOOKS.want();
-  colorPulse();
+  colorPulse(); bgApply(); splitFrame(dt);
   drawMeters(); musicMeters(now); autoTick(now);
 }
 // Frame-rate readout under Render quality (and in the header while More is closed, on a PC).
@@ -6469,6 +7455,9 @@ bindRange('vol','vol','', v => '', () => { if (volNode) volNode.gain.value = S.v
   P.forEach(([id, k]) => { const inp = $('#'+id), o = $('#o' + id[0].toUpperCase() + id.slice(1)), sync = () => { inp.value = Math.round(S.post[k]*100); o.textContent = S.post[k] > 0.001 ? Math.round(S.post[k]*100) + '%' : 'off'; };
     sync(); BOUND.push(sync); inp.addEventListener('input', () => { S.post[k] = clamp(+inp.value/100, 0, 1); sync(); pShow(); postToggle(); save(); });
     inp.closest('.ctl').querySelector('label').addEventListener('dblclick', () => { S.post[k] = 0; sync(); pShow(); postToggle(); save(); }); });
+  { const c = $('#ripOn'), sync = () => { c.checked = S.touchRipple !== 0; }; sync(); BOUND.push(sync);
+    c.addEventListener('change', () => { S.touchRipple = c.checked ? 1 : 0; if (!c.checked) RIP.list.length = 0; save(); });
+    if (ripOff()) $('#ripRow').style.display = 'none'; }
   $('#btnPostOff').addEventListener('click', () => { S.post = Object.assign({}, POST_DEF); BOUND.forEach(f => { try { f(); } catch(e){} }); pShow(); postToggle(); save(); });
   BOUND.push(pShow); pShow(); }
 /* Music focus (v15): one tap sets the four drives for a common balance; the drive sliders under More fine-tune it. */
@@ -6807,6 +7796,8 @@ function cloudMsg(e){
   if (/operation-not-allowed|api-key|configuration-not-found|invalid-credential|argument-error/.test(c)) return 'Sign-in isn\'t set up for this copy yet.';
   if (/permission-denied/.test(c)) return 'Sync paused: your account refused access.';
   if (/quota|resource-exhausted/.test(c)) return 'Sync is resting until tomorrow (daily limit). Your looks stay saved here.';
+  if (/app\/no-account/.test(c)) return 'Add a Google account to this device in Settings, then try again.';
+  if (/app\/not-configured/.test(c)) return 'Sign-in isn\'t set up for this copy yet.';
   return 'Sign-in didn\'t work. Try again.';
 }
 const cloudQuiet = e => /popup-closed-by-user|cancelled-popup-request|user-cancelled|app\/canceled/.test(String((e && e.code) || ''));
@@ -6995,6 +7986,175 @@ $('#btnMilkMutate').addEventListener('click', () => dialsMutate('milked'));
 $('#btnHyMutate').addEventListener('click', hyMutate); $('#btnHyReset').addEventListener('click', hyReset);
 $('#imgIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; if (IMG.live) stopCamera(); loadImageURL(URL.createObjectURL(f), true); e.target.value = ''; });
 try { const d = localStorage.getItem('spectral-drift-img'); if (d) loadImageURL(d, false); } catch(e){}
+/* ================= Background photo: a picture of your own behind any visualizer (1.7) ================= */
+// The photo sits under the stage canvases. The visible canvas is blended onto it (Glow = screen, so the black parts of
+// the visualizer let the photo through), and the sheet behind the picture button sets how see-through each layer is.
+// The photo itself stays on this device (localStorage) and goes to a linked TV, PC or Cast device; looks keep the
+// sheet's settings, not the photo.
+const BG = { img:null, ok:false, ver:0, data:'', key:'', cv:null, layer:null, sent:'' };
+function bgLoad(url, persist, quiet){
+  const im = new Image();
+  im.onload = () => {
+    const k = Math.min(1, 1600/Math.max(im.width || 1, im.height || 1)), c = el('canvas');
+    c.width = Math.max(1, Math.round(im.width*k)); c.height = Math.max(1, Math.round(im.height*k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    BG.img = c; BG.ok = true; BG.ver++; BG.data = ''; try { BG.data = c.toDataURL('image/jpeg', 0.82); } catch(e){}
+    if (persist){ try { localStorage.setItem('spectral-drift-bg', BG.data); } catch(e){ toast('Background set. It is too large to remember after a restart.'); } }
+    if (!remoteApplying && persist){ S.bg.on = true; save(); }
+    bgApply(true); bgSheetSync(); if (persist) bgOut(); if (!quiet) flash('Background photo');
+  };
+  im.onerror = () => { if (!quiet) toast('Could not read that picture'); };
+  im.src = url;
+}
+function bgClear(local){
+  BG.img = null; BG.ok = false; BG.ver++; BG.data = '';
+  if (local !== false) try { localStorage.removeItem('spectral-drift-bg'); } catch(e){}
+  bgApply(true); bgSheetSync(); if (local !== false){ bgOut(); flash('Background removed'); }
+}
+// A smaller copy for the links: TV and PC links take ~1000 px, Cast messages are capped at 64 KB.
+function bgSmall(px, q){
+  if (!BG.ok) return '';
+  const s = BG.img, k = Math.min(1, px/Math.max(s.width, s.height)), c = el('canvas');
+  c.width = Math.max(1, Math.round(s.width*k)); c.height = Math.max(1, Math.round(s.height*k)); c.getContext('2d').drawImage(s, 0, 0, c.width, c.height);
+  try { return c.toDataURL('image/jpeg', q); } catch(e){ return ''; }
+}
+// Received from the phone (TV link, Cast, PC link): show it, and keep it on a PC so it survives a restart.
+function applyBg(d){
+  if (d === ''){ if (BG.ok){ remoteApplying = true; try { bgClear(!WALL); } finally { remoteApplying = false; } } return; }
+  if (typeof d === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(d)){ remoteApplying = true; try { bgLoad(d, !WALL, true); } finally { remoteApplying = false; } }
+}
+function bgOut(){
+  if (remoteApplying || WALL) return;
+  const d = bgSmall(1024, 0.78); if (d === BG.sent) return; BG.sent = d;
+  if (typeof android !== 'undefined' && android && typeof android.remoteBg === 'function') try { android.remoteBg(d); } catch(e){}
+  if (typeof tvOut === 'function') tvOut('b' + d);
+  if (CAST.conn) castSend('b' + bgSmall(560, 0.62));
+}
+function bgApply(force){
+  const layer = BG.layer || (BG.layer = $('#bgLayer')); if (!layer) return;
+  const b = S.bg, on = BG.ok && b.on, cv = PF.on ? PF.cv : $('#' + engine);
+  const key = on + '|' + b.trans + '|' + b.mix + '|' + b.vis + '|' + b.blur + '|' + b.fit + '|' + BG.ver + '|' + (cv ? cv.id : '');
+  if (!force && key === BG.key) return; BG.key = key;
+  if (BG.cv && BG.cv !== cv){ BG.cv.style.mixBlendMode = ''; BG.cv.style.opacity = ''; }
+  BG.cv = cv; layer.hidden = !on;
+  if (!on){ if (cv){ cv.style.mixBlendMode = ''; cv.style.opacity = ''; } return; }
+  if (layer.dataset.ver !== String(BG.ver)){ layer.style.backgroundImage = 'url("' + (BG.data || BG.img.toDataURL('image/jpeg', 0.82)) + '")'; layer.dataset.ver = String(BG.ver); }
+  layer.style.opacity = (1 - b.trans).toFixed(2);
+  layer.style.filter = b.blur > 0.5 ? 'blur(' + Math.round(b.blur) + 'px)' : '';
+  layer.style.backgroundSize = b.fit === 'contain' ? 'contain' : 'cover';
+  if (cv){ cv.style.mixBlendMode = b.mix === 'normal' ? '' : b.mix; cv.style.opacity = b.vis < 0.995 ? b.vis.toFixed(2) : ''; }
+}
+function bgSheetSync(){
+  const sh = $('#bgSheet'); if (!sh) return;
+  const b = S.bg, th = $('#bgThumb');
+  th.style.backgroundImage = BG.ok ? 'url("' + bgSmall(240, 0.7) + '")' : ''; th.classList.toggle('empty', !BG.ok);
+  $('#bgRemove').disabled = !BG.ok; $('#bgOn').checked = !!b.on; $('#bgOn').disabled = !BG.ok;
+  $('#bgTrans').value = Math.round(b.trans*100); $('#oBgTrans').textContent = Math.round(b.trans*100) + '%';
+  $('#bgVis').value = Math.round(b.vis*100); $('#oBgVis').textContent = Math.round(b.vis*100) + '%';
+  $('#bgBlur').value = Math.round(b.blur); $('#oBgBlur').textContent = b.blur > 0.5 ? Math.round(b.blur) + ' px' : 'off';
+  $('#bgMix').value = b.mix; $('#bgFit').value = b.fit;
+  $('#btnBg').classList.toggle('on', BG.ok && b.on);
+}
+function bgSheet(open){
+  const sh = $('#bgSheet'); if (!sh) return;
+  if (open === undefined) open = sh.hidden;
+  sh.hidden = !open; if (open) bgSheetSync();
+}
+if (!WALL){
+  const mixSel = $('#bgMix'); BG_MIX.forEach(([v, l]) => { const o = el('option'); o.value = v; o.textContent = l; mixSel.appendChild(o); });
+  $('#btnBg').addEventListener('click', e => { e.stopPropagation(); bgSheet(); });
+  $('#bgClose').addEventListener('click', () => bgSheet(false));
+  $('#bgSheet').addEventListener('click', e => { if (e.target.id === 'bgSheet') bgSheet(false); });
+  $('#bgChoose').addEventListener('click', () => $('#bgIn').click());
+  $('#bgRemove').addEventListener('click', () => bgClear());
+  $('#bgIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) bgLoad(URL.createObjectURL(f), true); e.target.value = ''; });
+  const num = (id, k, f) => $('#' + id).addEventListener('input', ev => { S.bg[k] = f(+ev.target.value); bgSheetSync(); bgApply(true); save(); });
+  num('bgTrans', 'trans', v => clamp(v/100, 0, 1)); num('bgVis', 'vis', v => clamp(v/100, 0.1, 1)); num('bgBlur', 'blur', v => clamp(v, 0, 24));
+  $('#bgMix').addEventListener('change', e => { S.bg.mix = e.target.value; bgApply(true); save(); });
+  $('#bgFit').addEventListener('change', e => { S.bg.fit = e.target.value; bgApply(true); save(); });
+  $('#bgOn').addEventListener('change', e => { S.bg.on = e.target.checked; bgSheetSync(); bgApply(true); save(); });
+  BOUND.push(() => { bgSheetSync(); bgApply(true); });
+}
+try { const d = localStorage.getItem('spectral-drift-bg'); if (d) bgLoad(d, false, true); } catch(e){}
+/* ================= Split screen (1.7): the visualizer on top, a liquid mirror over a looping clip below ================= */
+// The visualizer keeps the top part of the stage (stageRect() reports only that part, so every engine sizes itself to it).
+// Below, a muted looping clip (or your background photo) plays, and the visualizer is reflected over it like a pool:
+// each row of the reflection is shifted sideways by a travelling wave that the bass makes stronger. Tap the bottom half
+// for the next clip. The clips ship with every build in videos/ (made with Higgsfield).
+const CLIP_BASE = /\/receiver\//.test(location.pathname) ? '../videos/' : 'videos/';
+const SPL = { low:null, vid:null, cv:null, g:null, src:null, sg:null, t:0, clip:'', bad:{}, rate:1, key:'' };
+function splitOn(){ return !!(S.split && S.split.on); }
+function splitLayout(){
+  document.body.classList.toggle('split', splitOn());
+  document.documentElement.style.setProperty('--split', String(splitOn() ? S.split.at : 1));
+  SPL.key = ''; try { resize(); } catch(e){}
+}
+function splitClip(){
+  const v = SPL.vid || (SPL.vid = $('#splitVid')); if (!v) return;
+  const low = S.split.low, want = splitOn() && SPLIT_CLIPS.some(c => c[0] === low) && !SPL.bad[low] ? low : '';
+  if (want === SPL.clip) return; SPL.clip = want;
+  if (!want){ v.pause(); v.removeAttribute('src'); try { v.load(); } catch(e){} v.hidden = true; return; }
+  v.hidden = false; v.src = CLIP_BASE + want + '.mp4'; v.muted = true; v.loop = true; v.playsInline = true;
+  const p = v.play(); if (p && p.catch) p.catch(() => {});
+}
+function splitNext(d){
+  const keys = SPLIT_LOW.map(o => o[0]); let i = keys.indexOf(S.split.low);
+  for (let k=0;k<keys.length;k++){ i = (i + (d || 1) + keys.length) % keys.length; if (!SPL.bad[keys[i]] && (keys[i] !== 'photo' || BG.ok)) break; }
+  S.split.low = keys[i]; save(); splitClip(); splitSheetSync(); flash('Bottom · ' + SPLIT_LOW[i][1]);
+}
+function splitFrame(dt){
+  const low = SPL.low || (SPL.low = $('#splitLow')); if (!low) return;
+  const on = splitOn(); low.hidden = !on; if (!on) return;
+  const P = S.split, cv = SPL.cv || (SPL.cv = $('#splitMirror')), g = SPL.g || (SPL.g = cv.getContext('2d')); if (!g) return;
+  SPL.t += dt/60;
+  const r = low.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 1.5)*0.6, W = Math.max(8, Math.round(r.width*d)), H = Math.max(8, Math.round(r.height*d));
+  if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+  // the lower layer: a clip whose speed follows the music, or the photo
+  const v = SPL.vid;
+  if (v && !v.hidden){ const rate = clamp(1 + (A.level - 0.35)*P.clipSpeed*1.6 + A.beat*P.clipSpeed*0.4, 0.5, 2);
+    if (Math.abs(rate - SPL.rate) > 0.04){ SPL.rate = rate; try { v.playbackRate = rate; } catch(e){} }
+    const f = 'brightness(' + (P.clipBright*(0.8 + A.level*0.4 + A.beat*0.15)).toFixed(2) + ')'; if (v.style.filter !== f) v.style.filter = f; }
+  low.classList.toggle('photo', P.low === 'photo' && BG.ok);
+  if (P.low === 'photo' && BG.ok){ const k = 'p' + BG.ver; if (low.dataset.bg !== k){ low.dataset.bg = k; low.style.backgroundImage = 'url("' + (BG.data || '') + '")'; } } else if (low.dataset.bg){ low.dataset.bg = ''; low.style.backgroundImage = ''; }
+  // the mirror
+  g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
+  if (P.mirror < 0.01) return;
+  const src = PF.on ? PF.cv : $('#' + engine); if (!src || !src.width || src.hidden) return;
+  const sw = W, sh = Math.max(8, Math.round(H*P.reach*1.2)), s = SPL.src || (SPL.src = el('canvas')), sg = SPL.sg || (SPL.sg = s.getContext('2d'));
+  if (s.width !== sw || s.height !== sh){ s.width = sw; s.height = sh; }
+  // the strip of the visualizer just above the split line, upside down
+  const rows = Math.round(src.height*clamp(P.reach, 0.1, 1));
+  try { sg.save(); sg.setTransform(1, 0, 0, -1, 0, sh); sg.drawImage(src, 0, src.height - rows, src.width, rows, 0, 0, sw, sh); sg.restore(); } catch(e){ return; }
+  const step = 2, amp = P.liquid*W*0.012*(0.5 + A.bass*1.6 + A.beat*0.6), t = SPL.t*(2 + A.mid*3);
+  for (let y=0;y<H;y+=step){
+    const dd = y/H, sy = Math.min(sh - step, Math.round(dd*sh)), off = Math.sin(y*0.11 + t*3)*amp*(0.25 + dd*1.5) + Math.sin(y*0.031 - t*1.7)*amp*0.6*dd;
+    g.globalAlpha = P.mirror*Math.pow(1 - dd, 1.4); if (g.globalAlpha < 0.01) break;
+    g.drawImage(s, 0, sy, sw, step, off, y, W, step);
+  }
+  g.globalAlpha = 1;
+}
+function splitSheetSync(){
+  const P = S.split; if (!$('#spOn')) return;
+  $('#spOn').checked = !!P.on; $('#spLow').value = P.low;
+  [['spAt', 'at', v => Math.round(v*100) + '%'], ['spMirror', 'mirror', v => Math.round(v*100) + '%'], ['spLiquid', 'liquid', v => Math.round(v*100) + '%'], ['spReach', 'reach', v => Math.round(v*100) + '%'], ['spClip', 'clipSpeed', v => Math.round(v*100) + '%'], ['spBright', 'clipBright', v => Math.round(v*100) + '%']]
+    .forEach(([id, k, f]) => { $('#' + id).value = Math.round(P[k]*100); $('#o' + id[0].toUpperCase() + id.slice(1)).textContent = f(P[k]); });
+  $('#spBody').classList.toggle('off', !P.on);
+  [...$('#spLow').options].forEach(o => { o.disabled = !!SPL.bad[o.value] || (o.value === 'photo' && !BG.ok); });
+  const b = $('#btnBg'); if (b) b.classList.toggle('on', (BG.ok && S.bg.on) || P.on);
+}
+{ const v = $('#splitVid'); if (v) v.addEventListener('error', () => { if (SPL.clip){ SPL.bad[SPL.clip] = true; SPL.clip = ''; v.hidden = true; splitSheetSync(); } }); }
+if (!WALL){
+  const sel = $('#spLow'); SPLIT_LOW.forEach(([v, l]) => { const o = el('option'); o.value = v; o.textContent = l; sel.appendChild(o); });
+  $('#spOn').addEventListener('change', e => { S.split.on = e.target.checked; save(); splitLayout(); splitClip(); splitSheetSync(); flash(S.split.on ? 'Split screen' : 'Split screen off'); });
+  sel.addEventListener('change', e => { S.split.low = e.target.value; save(); splitClip(); splitSheetSync(); });
+  [['spAt', 'at', 0.25, 0.75, true], ['spMirror', 'mirror', 0, 1], ['spLiquid', 'liquid', 0, 2], ['spReach', 'reach', 0.1, 1], ['spClip', 'clipSpeed', 0, 1], ['spBright', 'clipBright', 0.2, 1.5]].forEach(([id, k, a, b, lay]) =>
+    $('#' + id).addEventListener('input', e => { S.split[k] = clamp(+e.target.value/100, a, b); splitSheetSync(); if (lay) splitLayout(); save(); }));
+  $('#splitLow').addEventListener('click', () => splitNext(1));
+  document.addEventListener('keydown', e => { const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'input' || tag === 'select' || tag === 'textarea' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'v' || e.key === 'V'){ if (!splitOn()){ S.split.on = true; save(); splitLayout(); } splitNext(e.shiftKey ? -1 : 1); }
+    else if (e.key === 'b' || e.key === 'B') bgSheet(); });
+}
+BOUND.push(() => { splitLayout(); splitClip(); splitSheetSync(); });   // a remote (phone → TV / PC) can switch it too
+splitLayout(); splitClip();
 compileFormulas();
 $('#seek').addEventListener('pointerdown', () => { seeking = true; });
 $('#seek').addEventListener('input', e => { if (T.buffer) $('#tCur').textContent = fmt(e.target.value/1000*T.dur); });
@@ -7053,9 +8213,9 @@ document.addEventListener('keydown', e => {
 // Outgoing (phone): every saved change is sent, debounced, as the whole state; the host forwards it to a linked PC and to Cast.
 // Incoming (PC app, Cast receiver): applyState() rebuilds the state and refreshes every panel and engine without a reload.
 var remoteT = 0, remoteApplying = false;
-const REMOTE_LOCAL = ['vol', 'quality', 'hyq', 'd3q', 'auto', 'autoWhat'];      // per-device: volume, render quality and auto-change stay where they are
+const REMOTE_LOCAL = ['vol', 'quality', 'hyq', 'd3q', 'auto', 'autoWhat', 'touchRipple'];      // per-device: volume, render quality and auto-change stay where they are
 function stateJSON(){ return JSON.stringify(S, (k, v) => k === 'milked' ? undefined : v); }
-function remoteOut(json){ if (typeof android !== 'undefined' && android && typeof android.remoteState === 'function') try { android.remoteState(json); } catch(e){} castSend('j' + json); }
+function remoteOut(json){ if (typeof android !== 'undefined' && android && typeof android.remoteState === 'function') try { android.remoteState(json); } catch(e){} castSend('j' + json); if (typeof tvOut === 'function') tvOut('j' + json); }
 function remoteQueue(){ if (remoteApplying || WALL) return; clearTimeout(remoteT); remoteT = setTimeout(() => remoteOut(stateJSON()), 120); }
 function imgDataURL(){
   if (!(IMG.user && IMG.el)) return '';
@@ -7066,11 +8226,11 @@ function imgDataURL(){
 }
 function remoteImage(){
   if (remoteApplying || WALL) return;
-  castImage();
+  castImage(); if (typeof tvOut === 'function') tvOut('i' + imgDataURL());
   if (typeof android === 'undefined' || !android || typeof android.remoteImage !== 'function') return;
   try { android.remoteImage(imgDataURL()); } catch(e){}
 }
-window.__remoteSync = () => { remoteOut(stateJSON()); remoteImage(); };
+window.__remoteSync = () => { remoteOut(stateJSON()); remoteImage(); BG.sent = null; bgOut(); };
 function applyState(json){
   let j; try { j = typeof json === 'string' ? JSON.parse(json) : json; } catch(e){ return; }
   if (!j || typeof j !== 'object' || typeof j.engine !== 'string') return;
@@ -7139,7 +8299,7 @@ function castWire(c){
   CAST.conn = c; castRender();
   const gone = () => { if (CAST.conn === c){ CAST.conn = null; clearInterval(CAST.timer); CAST.timer = 0; CAST.sentImg = null; castRender(); } };
   c.onclose = gone; c.onterminate = gone;
-  const hello = () => { castSend('j' + stateJSON()); CAST.sentImg = null; castImage(); };
+  const hello = () => { castSend('j' + stateJSON()); CAST.sentImg = null; castImage(); if (BG.ok) castSend('b' + bgSmall(560, 0.62)); };
   c.onconnect = hello; hello();
   clearInterval(CAST.timer); CAST.timer = setInterval(castTick, 33);
   flash('Casting - the TV follows your dials');
@@ -7167,6 +8327,7 @@ function castRecv(data){
   if (k === 's'){ const p = body.split(','), a = new Float32Array(64); for (let i=0;i<64;i++) a[i] = (+p[i] || 0)/255; hostAudio(a); }
   else if (k === 'j') applyState(body);
   else if (k === 'i') applyImage(body);
+  else if (k === 'b') applyBg(body);
 }
 function castReceiverInit(){
   const r = navigator.presentation && navigator.presentation.receiver;
@@ -7180,6 +8341,144 @@ function castReceiverInit(){
 if (!WALL){
   $('#btnCast').addEventListener('click', e => { e.stopPropagation(); castToggle(); });
   castRender(); castReq();
+}
+/* ================= TV link (1.7): the phone feeds a TV browser or a Fire TV over Wi-Fi ================= */
+// Same messages as the web Cast link ('s' 64 spectrum bytes, 'j' whole state, 'i' your image, 'b' background photo).
+// Phone (Android app): the app runs a small server; tvOut() hands it every message while a TV is watching.
+// TV browser: the phone serves this page as /#wallpaper-tv, which connects back over a WebSocket.
+// Fire TV / Android TV app: the app connects to the phone itself and passes each message to window.__tvIn.
+const TV = { n:0, timer:0, bins:new Array(64), ws:null, retry:0, seen:0, info:null, phones:[], watching:'' };
+const tvApp = () => typeof android !== 'undefined' && android;
+function tvOut(m){ if (!TV.n || !tvApp() || typeof android.tvSend !== 'function') return; try { android.tvSend(m); } catch(e){} }
+function tvTick(){
+  if (!TV.n) return;
+  const B = TV.bins; for (let i=0;i<64;i++){ const v = specTrue((i + 0.5)/64); B[i] = v > 0 ? (v < 1 ? (v*255)|0 : 255) : 0; }
+  tvOut('s' + B.join(','));
+}
+function tvHello(){ tvOut('j' + stateJSON()); tvOut('i' + imgDataURL()); tvOut('b' + bgSmall(1024, 0.78)); }
+window.__tvClients = n => {
+  const was = TV.n; TV.n = Math.max(0, n|0);
+  clearInterval(TV.timer); TV.timer = TV.n ? setInterval(tvTick, 40) : 0;
+  if (TV.n > was) tvHello();
+  if (TV.n !== was) flash(TV.n ? (TV.n === 1 ? 'A TV is watching' : TV.n + ' TVs are watching') : 'No TV watching');
+  tvRender();
+};
+window.__tvInfo = info => { TV.info = info && typeof info === 'object' ? info : null; tvRender(); };
+window.__tvIn = d => { TV.seen = performance.now(); castRecv(String(d)); };
+// The app went to the background on a TV (Home): stop the demo or a track so the sound doesn't keep playing.
+window.__appBackground = bg => { if (bg && T.playing) pause(); };
+// TV side: list of phones found on the Wi-Fi, and the link status
+window.__tvPhones = list => { TV.phones = Array.isArray(list) ? list : []; tvRender(); };
+window.__tvWatch = st => { TV.watching = st && st.state === 'on' ? (st.name || 'your phone') : ''; if (st && st.msg) toast(st.msg); if (!TV.watching){ document.body.classList.remove('ui-hidden'); } tvRender(); };
+function tvRender(){
+  const sh = $('#tvSheet'); if (!sh) return;
+  const isTv = tvApp() && typeof android.isTv === 'function' && android.isTv();
+  $('#tvSend').hidden = isTv; $('#tvWatchBox').hidden = !isTv;
+  if (!isTv){
+    const i = TV.info, url = i && i.url ? i.url : '';
+    $('#tvUrl').textContent = url ? url.replace(/^http:\/\//, '') : 'Starting…';
+    $('#tvCount').textContent = TV.n ? (TV.n === 1 ? 'One TV is watching.' : TV.n + ' TVs are watching.') : 'No TV is watching yet.';
+    $('#tvNoWifi').hidden = !(i && i.error);
+    if (i && i.error) $('#tvNoWifi').textContent = i.error;
+  } else {
+    const box = $('#tvPhones'); box.innerHTML = '';
+    if (!TV.phones.length){ const p = el('p', 'note'); p.textContent = 'Looking for a phone… Open Spectral Drift on your phone, on the same Wi-Fi, and open TV there.'; box.appendChild(p); }
+    TV.phones.forEach(ph => { const b = el('button', 'btn'); b.type = 'button'; b.textContent = (TV.watching === ph.name ? 'Watching ' : 'Watch ') + ph.name;
+      b.addEventListener('click', () => { try { if (TV.watching === ph.name) android.tvUnwatch(); else android.tvWatch(ph.host, ph.port, ph.name); } catch(e){} }); box.appendChild(b); });
+  }
+}
+function tvSheet(open){
+  const sh = $('#tvSheet'); if (!sh) return;
+  if (open === undefined) open = sh.hidden;
+  sh.hidden = !open;
+  if (open && tvApp()){
+    const isTv = typeof android.isTv === 'function' && android.isTv();
+    try { if (isTv) android.tvScan(); else if (typeof android.tvStart === 'function') window.__tvInfo(JSON.parse(android.tvStart() || '{}')); } catch(e){}
+    tvRender();
+    const f = sh.querySelector('button:not([hidden])'); if (f) f.focus();
+  }
+}
+// The page a TV browser opens: connect back to the phone that served it.
+function tvSocket(){
+  if (!/tv/.test(location.hash) || !/^https?:$/.test(location.protocol) || typeof WebSocket !== 'function') return;
+  let ws; try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws'); } catch(e){ return; }
+  TV.ws = ws;
+  ws.onmessage = e => { TV.seen = performance.now(); castRecv(String(e.data)); };
+  ws.onclose = () => { TV.ws = null; clearTimeout(TV.retry); TV.retry = setTimeout(tvSocket, 2000); };
+  ws.onerror = () => { try { ws.close(); } catch(e){} };
+}
+if (/tv/.test(location.hash)){
+  tvSocket();
+  const note = el('div', 'tvwait'); note.innerHTML = '<b>Spectral Drift</b><span>Waiting for your phone. Keep Spectral Drift open on it, on the same Wi-Fi.</span>'; $('#stage').appendChild(note);
+  setInterval(() => { note.hidden = performance.now() - TV.seen < 3000; }, 500);
+}
+if (!WALL && tvApp() && typeof android.tvStart === 'function'){
+  $('#btnTv').hidden = false;
+  $('#btnTv').addEventListener('click', e => { e.stopPropagation(); tvSheet(); });
+  $('#tvClose').addEventListener('click', () => tvSheet(false));
+  $('#tvSheet').addEventListener('click', e => { if (e.target.id === 'tvSheet') tvSheet(false); });
+}
+/* ================= TV remote (Android TV / Google TV / Fire TV app): everything with the D-pad, OK and Back ================= */
+// Back, asked by the app before it leaves: close whatever is open on top. true = something was closed.
+window.__back = () => {
+  if (TOUR.open){ tourEnd(); return true; }
+  if (!$('#helpSheet').hidden){ helpClose(); return true; }
+  for (const id of ['bg', 'tv']){ const s = $('#' + id + 'Sheet'); if (s && !s.hidden){ $('#' + id + 'Close').click(); return true; } }
+  if (!$('#srcMenu').hidden){ $('#btnSource').click(); $('#btnSource').focus(); return true; }
+  return false;
+};
+const ON_TV = !WALL && !!tvApp() && typeof android.isTv === 'function' && android.isTv();
+if (ON_TV){
+  document.documentElement.classList.add('tv');
+  // A remote has no pointer: the focus ring is the cursor, so it has to be obvious from the sofa.
+  // Hidden on a TV: the microphone and file pickers (no mic, no file browser) and the phone-only home screen section.
+  { const st = el('style'); st.textContent = 'html.tv :focus{outline:3px solid var(--treb);outline-offset:3px;border-radius:6px}\n' +
+      'html.tv #btnMic,html.tv label[for=fileIn],html.tv #btnWallpaper,html.tv #btnBackdrop,html.tv #backdropNote{display:none}'; document.head.appendChild(st); }
+  const SEL = 'button,select,summary,a[href],textarea,input:not([type=file]):not([type=hidden]),[tabindex]:not([tabindex="-1"])';
+  const vis = n => { if (n.disabled || n.closest('[hidden]')) return false; const r = n.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;
+    const cs = getComputedStyle(n); return cs.visibility !== 'hidden' && cs.display !== 'none'; };
+  // Focus stays inside whatever is open on top.
+  const scope = () => { for (const s of ['#helpSheet', '#bgSheet', '#tvSheet']){ const n = $(s); if (n && !n.hidden) return n; }
+    const m = $('#srcMenu'); return m && !m.hidden ? m.parentNode : document.body; };
+  const move = dir => {
+    const sc = scope(), all = [...sc.querySelectorAll(SEL)].filter(vis); if (!all.length) return;
+    const a = document.activeElement;
+    if (!a || a === document.body || !sc.contains(a) || !vis(a)){ const home = sc === document.body ? $('#btnPlay') : all[0]; (vis(home) ? home : all[0]).focus(); return; }
+    const c = a.getBoundingClientRect(), vert = dir === 'u' || dir === 'd'; let best = null, bs = 1e9;
+    for (const n of all){ if (n === a) continue; const r = n.getBoundingClientRect();
+      const main = dir === 'd' ? r.top - c.bottom : dir === 'u' ? c.top - r.bottom : dir === 'r' ? r.left - c.right : c.left - r.right;
+      if (main < -6) continue;                                   // not on that side
+      const gap = vert ? Math.max(0, r.left - c.right, c.left - r.right) : Math.max(0, r.top - c.bottom, c.top - r.bottom);
+      const s = Math.max(0, main) + gap*2.5 + (vert ? Math.abs(r.left - c.left) : Math.abs(r.top - c.top))*0.02;
+      if (s < bs){ bs = s; best = n; } }
+    if (best){ best.focus(); try { best.scrollIntoView({ block:'nearest' }); } catch(e){} }
+  };
+  $('#btnHide').addEventListener('click', () => toast('Press OK to bring the controls back. Left and right change the scene.'));   // replaces the keyboard / touch wording
+  window.addEventListener('keydown', e => {
+    if (TOUR.open) return;                                       // the tour has its own keys: left / right step, OK presses Next, Back ends it
+    const dir = { ArrowUp:'u', ArrowDown:'d', ArrowLeft:'l', ArrowRight:'r' }[e.key], a = document.activeElement;
+    if (document.body.classList.contains('ui-hidden')){          // picture only: left / right change the scene, OK brings the controls back
+      if (a && a !== document.body) a.blur();
+      if (e.key === 'Enter'){ e.preventDefault(); e.stopImmediatePropagation(); document.body.classList.remove('ui-hidden'); resize(); $('#btnHide').focus(); }
+      return;
+    }
+    if (!dir) return;
+    const horiz = dir === 'l' || dir === 'r';
+    if (a && a.tagName === 'INPUT' && horiz && (a.type === 'range' || /^(text|search|number|tel|url|email|password)$/.test(a.type))) return;   // a slider slides, a text box moves its caret
+    e.preventDefault(); e.stopImmediatePropagation(); move(dir);    // also keeps left / right from changing the scene while the controls are up
+  }, true);
+  // Straight to work: follow whatever this TV is playing (Spotify in the background). If the TV won't allow that
+  // (no permission prompt on Fire OS, or the answer was no), offer Watch your phone instead.
+  const listen = () => {
+    if (live && live.kind === 'device') return true;
+    if (live || T.playing) return false;
+    let ok = false; try { ok = android.start(); } catch(e){}
+    if (!ok) return false;
+    startDevice(); toast('Listening to this TV. Play music in Spotify or another app and the picture follows.'); return true;
+  };
+  window.__micResult = ok => { if (ok && listen()) tvSheet(false); };
+  const boot = () => { if (TOUR.open){ setTimeout(boot, 1000); return; } if (!listen() && !live && !T.playing) tvSheet(true); else $('#btnPlay').focus(); };
+  setTimeout(boot, 1500);
 }
 
 /* ================= phone sliders: no accidental drags ================= */
