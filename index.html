@@ -255,6 +255,8 @@ input[type=text]{width:100%;background:var(--panel-2);color:var(--fg);border:1px
 .look-save input{flex:1}
 .looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px;max-height:252px;overflow:auto;overscroll-behavior:contain;padding:1px}
 .looks .note{grid-column:1/-1}
+.look.off{opacity:.42}
+.look.off span{color:var(--accent)}
 .look{display:grid;gap:3px;text-align:left;background:var(--panel-2);border:1px solid var(--line-2);border-radius:var(--radius);padding:5px;color:var(--fg);cursor:pointer;min-width:0;font-family:inherit}
 .look:hover{border-color:var(--accent)}
 .look.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
@@ -285,6 +287,7 @@ html.tips .panel h3[data-tip]::after{content:'ⓘ';margin-left:6px;color:var(--d
 html.tips [data-tip] label,html.tips h3[data-tip]{cursor:help}
 .coarse input[type=range]{pointer-events:none}
 .coarse #dock{touch-action:pan-y}
+.coarse #dock .ctl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .grab label,.grab output{color:var(--accent)!important}
 .grab input[type=range]{filter:drop-shadow(0 0 5px rgba(255,107,61,.85))}
 .showbtn{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:max(10px,var(--sa-top,0px));display:none;opacity:0;transition:opacity .3s}
@@ -1956,6 +1959,11 @@ const PC_CLASS = (() => {
     const r = dbg ? String(c.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : ''; if (/Mali|Adreno|PowerVR|Apple A1|Apple A2|Immortalis|Xclipse|VideoCore/i.test(r)) return false; } catch(e){}
   return true;
 })();
+// Where 3D Worlds draws on this device itself: PCs, and phones or tablets in the Android app (not a TV, not the wallpaper).
+const DEEP_PHONE = !PC_CLASS && !WALL && !!window.Android && !(typeof window.Android.isTv === 'function' && window.Android.isTv());
+const DEEP_LOCAL = PC_CLASS || DEEP_PHONE;
+const d3Top = () => { const t = [0.5, 0.8, 1][S.d3q|0] || 0.8; return DEEP_PHONE ? Math.min(t, [0.4, 0.55, 0.75][S.d3q|0] || 0.55) : t; };
+const D3_FLOOR = DEEP_PHONE ? 0.22 : 0.34;
 const D3_BASE = { speed:1, orbit:0.15, bass:1, glow:0.6, fog:0.5, detail:1, fov:1, p1:0, p2:0, p3:0, pal:'nebula', ownColor:false, hue:0, hueSpeed:4, sat:1.1, bright:1.15, contrast:1.05, chroma:0.15, vig:0.4 };
 const D3C = {
   speed:  { t:'range', k:'speed', l:'Speed', min:0, max:4, step:0.05, tip:'How fast the camera flies or the scene animates.' },
@@ -4136,7 +4144,7 @@ function classicMode(d){ const order = ['analyzer', 'scope', 'both'], c = S.clas
 // Auto-change: a new scene or preset (a new mix where there are none) on a timer or on strong beats. Any change by hand restarts the clock.
 function autoChange(){ lastSwitch = performance.now();
   if (S.autoWhat === 'looks'){ if (!LOOKS.list.length) return; const i = LOOKS.list.findIndex(x => x.id === LOOKS.sel), L = LOOKS.list[(i + 1) % LOOKS.list.length]; lookApply(L.id); return; }
-  if (S.autoWhat === 'all' && Math.random() < 0.4){ const pool = ENGINES.filter(k => k !== engine && engineAvail(k) && !(k === 'deep' && !PC_CLASS)); if (pool.length){ ensureCtx(); setEngine(pool[Math.floor(Math.random()*pool.length)]); flash(engName(engine)); return; } }
+  if (S.autoWhat === 'all' && Math.random() < 0.4){ const pool = ENGINES.filter(k => k !== engine && engineAvail(k) && !(k === 'deep' && !DEEP_LOCAL)); if (pool.length){ ensureCtx(); setEngine(pool[Math.floor(Math.random()*pool.length)]); flash(engName(engine)); return; } }
   if ((MODE_UI[engine] && engine !== 'laser') || engine === 'classic' || engine === 'reactor') randomizeAll(engine); else randPreset(); }
 function autoTick(now){ const sec = +S.auto; if (!sec || now - lastSwitch < sec*1000) return; autoChange(); }
 function modeReset(eng){ const fx = $('#fxsel-'+eng).value; S[eng].fx[fx] = Object.assign({}, MODE_DEF[eng][fx]); save(); renderPanel(eng); flash(UI[eng].effects[fx].label + ' · reset'); }
@@ -5290,7 +5298,7 @@ const D3 = { tried:false, ok:false, gl:null, cv:$('#deep'), progs:{}, failed:{},
   specBuf:new Uint8Array(64), histRow:0, histAcc:0, t:0, fly:0, yaw:0.6, pitch:0.25, vyaw:0, vpitch:0, lyaw:0, lpitch:0, zoom:1, hue:0, ftAvg:16.7, lastNow:0, lastAdj:0, blob:new Float32Array(40), par:null, scene:'' };
 function initDeep(){
   if (D3.tried) return D3.ok; D3.tried = true;
-  if (!PC_CLASS) return false;
+  if (!DEEP_LOCAL) return false;
   const gl = D3.cv.getContext('webgl2', { antialias:false, depth:false, stencil:false, alpha:false, premultipliedAlpha:false, powerPreference:'high-performance' });
   if (!gl){ deepFail('3D Worlds needs WebGL2, which this browser refused.'); return false; }
   try { D3.disp = glProg(gl, GLQ, HY_DISP); } catch(e){ deepFail('3D Worlds display shader failed: ' + e.message); return false; }
@@ -5300,7 +5308,7 @@ function initDeep(){
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrapT); return t; };
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   D3.specTex = tex(64, 1, gl.CLAMP_TO_EDGE); D3.histTex = tex(64, 64, gl.REPEAT);
-  D3.gl = gl; D3.ok = true; D3.scale = [0.5, 0.8, 1][S.d3q|0] || 0.8; deepSize(true); return true;
+  D3.gl = gl; D3.ok = true; D3.scale = d3Top(); deepSize(true); return true;
 }
 function deepFail(msg){ D3.ok = false; const n = $('#d3Note'); if (n) n.textContent = msg; }
 // Compile a scene's program; with KHR_parallel_shader_compile the GPU driver does it in the background and we show the last frame meanwhile.
@@ -5358,10 +5366,10 @@ function renderDeep(now, dt){
   // frame time → resolution (only while this engine is on screen)
   const real = D3.lastNow ? now - D3.lastNow : 16.7; D3.lastNow = now;
   if (real < 250) D3.ftAvg = D3.ftAvg*0.92 + real*0.08;
-  const top = [0.5, 0.8, 1][S.d3q|0] || 0.8;
+  const top = d3Top();
   if (now - D3.lastAdj > 600){
     let s = D3.scale;
-    if (D3.ftAvg > 21 && s > 0.34) s = Math.max(0.34, s*0.85); else if (D3.ftAvg < 17.6 && s < top) s = Math.min(top, s*1.08);
+    if (D3.ftAvg > 21 && s > D3_FLOOR) s = Math.max(D3_FLOOR, s*0.85); else if (D3.ftAvg < 17.6 && s < top) s = Math.min(top, s*1.08);
     if (s > top) s = top;
     if (Math.abs(s - D3.scale) > 0.01){ D3.scale = s; D3.lastAdj = now; }
   }
@@ -7052,25 +7060,25 @@ Object.assign(MODE_WHY, { julia:() => 'Julia fractal ' + (SX.julia.reason || 'is
 function engineAvail(k){
   if (k==='milk') return milkOK;
   if (k==='hyper') return HY.ok || !HY.tried;
-  if (k==='deep') return PC_CLASS ? (D3.ok || !D3.tried) : !!window.__remoteLinked;
+  if (k==='deep') return DEEP_LOCAL ? (D3.ok || !D3.tried) : !!window.__remoteLinked;
   if (MODE_INIT[k]) return MODE_OK[k]() || !(k==='ink' ? INK.tried : k==='swarm' ? SW.tried : k==='laser' ? LZ.tried : k==='cymatic' ? CY.tried : false);
   return true;
 }
 function modeStepGroup(eng, d){ const sel = $('#fxsel-'+eng), n = sel.options.length; if (!n) return; sel.selectedIndex = ((sel.selectedIndex + d) % n + n) % n; renderPanel(eng); flash(UI[eng].effects[sel.value].label); }
 function deepAvailUI(){
   const o = $('#engineSel').querySelector('[value=deep]'); if (!o) return;
-  if (PC_CLASS){ o.textContent = '3D Worlds'; return; }
+  if (DEEP_LOCAL){ o.textContent = '3D Worlds'; return; }
   const linked = !!window.__remoteLinked; o.disabled = !linked; o.textContent = linked ? '3D Worlds (on your PC)' : '3D Worlds (PC only)';
 }
 // The phone app calls this when a PC link comes up or drops: 3D Worlds can be picked here only to drive a PC.
-window.__remoteLinkChanged = linked => { window.__remoteLinked = !!linked; deepAvailUI(); if (!linked && engine==='deep' && !PC_CLASS) setEngine('hyper'); };
+window.__remoteLinkChanged = linked => { window.__remoteLinked = !!linked; deepAvailUI(); try { looksRender(); } catch(e){} if (!linked && engine==='deep' && !DEEP_LOCAL) setEngine('hyper'); };
 
 /* ================= hover tips (PC): what every effect and dial does ================= */
 // Shown only where there is a real hover (mouse or trackpad). Phones keep the short notes under the dials instead.
 const TIPS_ON = !WALL && !!window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
 const ENGINE_TIPS = {
   hyper: 'Hyperspace: endless zooms through space and through your own picture, drawn by a shader that keeps inventing new detail.',
-  deep: '3D Worlds: ten raymarched 3D scenes rendered on the graphics card. PC only; a linked phone can still drive it.',
+  deep: '3D Worlds: ten raymarched 3D scenes rendered on the graphics card. On a PC and in the Android phone app (it lowers its own resolution to keep up); a TV can show it from a linked PC.',
   ink: 'Ink: a real fluid simulation. Drag on the picture to stir the ink; the music fires jets and splashes.',
   swarm: 'Swarm: thousands of flocking particles. Hold on the picture to pull them, tap to blast them apart.',
   mandala: 'Mandala: draw on the picture and every stroke is mirrored around the centre. The music draws too.',
@@ -7304,11 +7312,11 @@ function setEngine(choice){
   S.engine = choice; save();
   if (choice==='hyper') initHyper();
   if (MODE_INIT[choice]) MODE_INIT[choice]();
-  const remoteDeep = choice==='deep' && !PC_CLASS && !!window.__remoteLinked;   // a phone driving 3D Worlds on a linked PC
+  const remoteDeep = choice==='deep' && !DEEP_LOCAL && !!window.__remoteLinked;   // a phone driving 3D Worlds on a linked PC
   let e = choice;
   if ((e==='milk' && !milkOK) || (e==='hyper' && !HY.ok)) e = 'avs';
   else if (MODE_INIT[e] && !MODE_OK[e]() && !remoteDeep){
-    if (!WALL && (e !== 'deep' || PC_CLASS)){ const o = $('#engineSel').querySelector('[value=' + e + ']'); if (o){ o.disabled = true; o.textContent += ' (unavailable)'; } toast(MODE_WHY[e]() + ' — showing Hyperspace instead.'); }
+    if (!WALL && (e !== 'deep' || DEEP_LOCAL)){ const o = $('#engineSel').querySelector('[value=' + e + ']'); if (o){ o.disabled = true; o.textContent += ' (unavailable)'; } toast(MODE_WHY[e]() + ' — showing Hyperspace instead.'); }
     e = initHyper() ? 'hyper' : 'avs';
   }
   engine = e; lastSwitch = performance.now();
@@ -7561,8 +7569,10 @@ function lookUpdate(id){
     if (!looksStore()){ Object.assign(L, old); return; }
     cloudPut(id); looksRender(); flash('Updated · ' + L.name); });
 }
+const lookCan = L => !(L && L.state && L.state.engine === 'deep' && !engineAvail('deep'));
 function lookApply(id){
   const L = LOOKS.list.find(x => x.id === id); if (!L) return;
+  if (!lookCan(L)){ toast('“' + L.name + '” is a 3D Worlds look. 3D Worlds needs a PC or the Android phone app, so it can’t open here.'); return; }
   try { ensureCtx(); } catch(e){}
   if (!remoteApplying) undoPush();
   const st = JSON.parse(JSON.stringify(L.state)); st.bright = S.bright; LOOK_LOCAL.forEach(k => { st[k] = S[k]; });
@@ -7623,6 +7633,7 @@ function looksRender(){
     const b = el('button', 'look' + (L.id === LOOKS.sel ? ' sel' : '')); b.type = 'button'; b.dataset.id = L.id; b.title = L.name + ' · ' + L.label;
     const th = el('i', 'th'); if (L.thumb) th.style.backgroundImage = 'url(' + L.thumb + ')'; else th.textContent = engName(L.state.engine).slice(0, 1);
     const nm = el('b'); nm.textContent = L.name; const sub = el('span'); sub.textContent = L.label;
+    if (!lookCan(L)){ b.classList.add('off'); b.setAttribute('aria-disabled', 'true'); sub.textContent = 'PC only'; b.title += ' · PC only'; }
     b.append(th, nm, sub); box.appendChild(b);
   }
   const L = LOOKS.list.find(x => x.id === LOOKS.sel), acts = $('#lookActs'), startId = startLookGet();
@@ -7939,7 +7950,7 @@ document.querySelectorAll('details[data-sec]').forEach(d => { const k = 'sec:' +
   btn.addEventListener('click', toggle); $('.track').addEventListener('click', () => { if (getComputedStyle(btn).display !== 'none') toggle(); }); }
 { const sel = $('#rqSel'), sync = () => { sel.value = String(clamp(S.hyq|0, 0, 2)); }; sync(); BOUND.push(sync);
   sel.addEventListener('change', () => { const q = clamp(+sel.value|0, 0, 2); S.hyq = S.d3q = S.quality = q; save();
-    resize(); HY.W = 0; hySize(); D3.scale = [0.5, 0.8, 1][q]; D3.lastAdj = performance.now(); if (D3.ok) deepSize(true); flash('Render quality · ' + sel.options[sel.selectedIndex].text); }); }
+    resize(); HY.W = 0; hySize(); D3.scale = d3Top(); D3.lastAdj = performance.now(); if (D3.ok) deepSize(true); flash('Render quality · ' + sel.options[sel.selectedIndex].text); }); }
 /* v15: Source menu (demo, a file, the mic, what the computer or phone is playing) */
 { const btn = $('#btnSource'), menu = $('#srcMenu'), close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
   btn.addEventListener('click', e => { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); });
@@ -8481,15 +8492,15 @@ if (ON_TV){
   setTimeout(boot, 1500);
 }
 
-/* ================= phone sliders: no accidental drags ================= */
-// Android's standard rule ("touch slop" plus a direction lock): a slider ignores a touch until the finger has clearly moved
-// sideways (10 px, and well more sideways than up or down). Up/down swipes scroll the panel, a tap never jumps the value,
-// and once grabbed the slider moves relative to where it was, so the thumb doesn't snap to the finger.
+/* ================= phone sliders: press and hold, then slide ================= */
+// One finger. Rest it on a slider for a moment (HOLD ms) without moving and the slider lights up and buzzes; from then on it
+// follows the finger sideways, relative to where it was, so the thumb never snaps to the finger. A finger that moves before
+// the hold is up is a scroll or a stray touch and changes nothing; a quick tap never changes a value either.
 (function touchSliders(){
   if (WALL || !window.matchMedia || !matchMedia('(pointer: coarse)').matches) return;
   document.documentElement.classList.add('coarse');
-  const dock = $('#dock'), SLOP = 10;
-  let G = null;
+  const dock = $('#dock'), SLOP = 9, HOLD = 220;
+  let G = null, hintAt = 0;
   const findRange = (x, y) => {
     let best = null, bd = 1e9;
     dock.querySelectorAll('input[type=range]').forEach(r => {
@@ -8500,22 +8511,31 @@ if (ON_TV){
     });
     return best;
   };
+  const drop = () => { if (G){ clearTimeout(G.t); if (G.c) G.c.classList.remove('grab'); } G = null; };
+  const grab = () => {
+    if (!G || G.on) return;
+    G.on = true; G.x0 = G.x; G.v0 = +G.r.value;
+    G.c = G.r.closest('.ctl, .seek, .vol'); if (G.c) G.c.classList.add('grab');
+    G.r.dispatchEvent(new Event('pointerdown'));                                           // e.g. the seek bar pauses its clock
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch(_){}
+    try { dock.setPointerCapture(G.id); } catch(_){}
+  };
   dock.addEventListener('pointerdown', e => {
     if (!e.pointerType || e.pointerType === 'mouse') return;          // mice keep the normal slider; our own synthetic event is ignored
-    const r = findRange(e.clientX, e.clientY);
-    G = r ? { r, id:e.pointerId, x0:e.clientX, y0:e.clientY, v0:+r.value, on:false, w:Math.max(40, r.getBoundingClientRect().width), c:null } : null;
+    drop();
+    const r = findRange(e.clientX, e.clientY); if (!r) return;
+    G = { r, id:e.pointerId, x0:e.clientX, y0:e.clientY, x:e.clientX, v0:+r.value, on:false, w:Math.max(40, r.getBoundingClientRect().width), c:null, t:setTimeout(grab, HOLD) };
   }, true);
   dock.addEventListener('pointermove', e => {
     if (!G || e.pointerId !== G.id) return;
-    const dx = e.clientX - G.x0, dy = e.clientY - G.y0;
+    G.x = e.clientX;
     if (!G.on){
-      if (Math.abs(dy) > SLOP && Math.abs(dy) >= Math.abs(dx)){ G = null; return; }      // a scroll, not a slide
-      if (Math.abs(dx) < SLOP || Math.abs(dx) < Math.abs(dy)*1.3) return;
-      G.on = true; G.x0 = e.clientX; G.v0 = +G.r.value;
-      G.c = G.r.closest('.ctl, .seek, .vol'); if (G.c) G.c.classList.add('grab');
-      G.r.dispatchEvent(new Event('pointerdown'));                                           // e.g. the seek bar pauses its clock
-      try { if (navigator.vibrate) navigator.vibrate(8); } catch(_){}
-      try { dock.setPointerCapture(e.pointerId); } catch(_){}
+      const dx = e.clientX - G.x0, dy = e.clientY - G.y0;
+      if (Math.hypot(dx, dy) > SLOP){                                                       // moved before the hold was up: not a grab
+        if (Math.abs(dx) > Math.abs(dy)*1.3 && performance.now() - hintAt > 4000){ hintAt = performance.now(); flash('Hold the slider for a moment, then slide'); }
+        drop();
+      }
+      return;
     }
     const r = G.r, min = r.min === '' ? 0 : +r.min, max = r.max === '' ? 100 : +r.max, st = r.step === 'any' ? 0 : (+r.step || 1);
     let v = G.v0 + (e.clientX - G.x0)/G.w*(max - min);
@@ -8525,10 +8545,13 @@ if (ON_TV){
   });
   const end = e => {
     if (!G || e.pointerId !== G.id) return;
-    if (G.on){ G.r.dispatchEvent(new Event('change', { bubbles:true })); if (G.c) G.c.classList.remove('grab'); }
-    G = null;
+    if (G.on) G.r.dispatchEvent(new Event('change', { bubbles:true }));
+    drop();
   };
   dock.addEventListener('pointerup', end); dock.addEventListener('pointercancel', end);
+  // Once a slider is held, the panel must not scroll under the finger, and a long press must not open the text menu.
+  dock.addEventListener('touchmove', e => { if (G && G.on && e.cancelable) e.preventDefault(); }, { passive:false });
+  dock.addEventListener('contextmenu', e => { if (G) e.preventDefault(); });
 })();
 
 /* ================= boot ================= */
